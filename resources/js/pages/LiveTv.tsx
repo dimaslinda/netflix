@@ -74,7 +74,7 @@ function ChannelLogo({
             .toUpperCase();
 
         return (
-            <div className="flex h-full w-full items-center justify-center rounded bg-linear-to-br from-zinc-800 to-zinc-950 text-[10px] font-black tracking-wider text-zinc-300 select-none">
+            <div className="flex h-full w-full items-center justify-center rounded bg-linear-to-br from-zinc-800 to-zinc-950 text-[11px] font-black tracking-wider text-zinc-300 select-none">
                 {initials || <Tv className={cn(iconSize, 'text-zinc-400')} />}
             </div>
         );
@@ -608,10 +608,10 @@ export default function LiveTv({
                                 <button
                                     type="button"
                                     onClick={handleUnmute}
-                                    className="cinema-focus absolute top-14 left-4 z-30 flex items-center gap-2 rounded-full bg-red-600/90 px-3.5 py-1.5 text-xs font-bold text-white shadow-xl backdrop-blur-md hover:bg-red-600 transition active:scale-95 animate-bounce border border-white/20"
+                                    className="cinema-focus absolute top-14 left-4 z-30 flex min-h-11 items-center gap-2 rounded-full bg-red-600/90 px-4 text-sm font-bold text-white shadow-xl backdrop-blur-md hover:bg-red-600 transition active:scale-95 border border-white/20"
                                 >
                                     <VolumeX className="h-4 w-4" />
-                                    <span>Ketuk untuk Nyalakan Suara</span>
+                                    <span>Nyalakan suara</span>
                                 </button>
                             )}
 
@@ -640,7 +640,7 @@ export default function LiveTv({
                                             <button
                                                 type="button"
                                                 onClick={() => activeChannel.stream_url && loadStream(activeChannel.stream_url)}
-                                                className="cinema-focus flex items-center gap-1.5 rounded-full bg-[#E50914] px-4 py-2 text-xs font-bold text-white hover:bg-red-700 transition active:scale-95"
+                                                className="cinema-focus flex min-h-11 items-center gap-1.5 rounded-full bg-[#E50914] px-4 text-sm font-bold text-white hover:bg-red-700 transition active:scale-95"
                                             >
                                                 <RotateCw className="h-3.5 w-3.5" />
                                                 <span>Coba Lagi</span>
@@ -649,7 +649,7 @@ export default function LiveTv({
                                         <button
                                             type="button"
                                             onClick={handleNextChannel}
-                                            className="cinema-focus flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20 transition active:scale-95"
+                                            className="cinema-focus flex min-h-11 items-center gap-1.5 rounded-full bg-white/10 px-4 text-sm font-bold text-white hover:bg-white/20 transition active:scale-95"
                                         >
                                             <ChevronRight className="h-4 w-4" />
                                             <span>Channel Berikutnya</span>
@@ -661,19 +661,19 @@ export default function LiveTv({
                             {/* Top Watermark & Live Badge (Selalu Tampil / Sinematik) */}
                             <div className="absolute top-3 inset-x-3.5 flex items-center justify-between pointer-events-none z-20">
                                 <div className="flex items-center gap-2">
-                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600/90 px-2.5 py-0.5 text-[10px] font-black tracking-wider text-white shadow-md backdrop-blur-md animate-pulse">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600/90 px-2.5 py-0.5 text-xs font-black tracking-wider text-white shadow-md backdrop-blur-md animate-pulse">
                                         <span className="h-1.5 w-1.5 rounded-full bg-white" />
                                         LIVE
                                     </span>
                                     {activeChannel?.badge && (
-                                        <span className="rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-zinc-300 border border-white/10 backdrop-blur-md">
+                                        <span className="rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-bold text-zinc-300 border border-white/10 backdrop-blur-md">
                                             {activeChannel.badge}
                                         </span>
                                     )}
                                 </div>
 
                                 <div className="flex items-center gap-2 bg-black/60 px-2.5 py-1 rounded-full border border-white/15 backdrop-blur-md">
-                                    <div className="h-4 w-6 shrink-0 flex items-center justify-center">
+                                    <div className="flex h-4 max-w-15 shrink-0 items-center justify-center">
                                         <ChannelLogo
                                             src={activeChannel?.logo}
                                             name={activeChannel?.name || ''}
@@ -681,7 +681,7 @@ export default function LiveTv({
                                             iconSize="h-3 w-3"
                                         />
                                     </div>
-                                    <span className="text-[11px] font-bold text-white">
+                                    <span className="text-xs font-bold text-white">
                                         {activeChannel?.name}
                                     </span>
                                 </div>
@@ -704,7 +704,7 @@ export default function LiveTv({
                                         type="button"
                                         onClick={togglePlay}
                                         aria-label={isPlaying ? 'Jeda' : 'Putar'}
-                                        className="cinema-focus flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 text-white transition active:scale-95 border border-white/10"
+                                        className="cinema-focus flex h-9 w-9 sm:h-10 sm:w-10 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 text-white transition active:scale-95 border border-white/10"
                                     >
                                         {isPlaying ? <span className="h-3 w-3 bg-white block rounded-xs" /> : <Play className="h-4 w-4 fill-white" />}
                                     </button>
@@ -715,11 +715,11 @@ export default function LiveTv({
                                             onClick={handlePrevChannel}
                                             aria-label="Channel Sebelumnya"
                                             title="Channel Sebelumnya"
-                                            className="cinema-focus flex h-8 w-8 items-center justify-center rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition active:scale-95"
+                                            className="cinema-focus flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition active:scale-95"
                                         >
                                             <ChevronLeft className="h-4 w-4" />
                                         </button>
-                                        <span className="text-[11px] font-bold text-zinc-300 px-1 min-w-6 text-center">
+                                        <span className="text-xs font-bold text-zinc-300 px-0.5 min-w-6 text-center">
                                             {currentIndex + 1}/{channels.length}
                                         </span>
                                         <button
@@ -727,7 +727,7 @@ export default function LiveTv({
                                             onClick={handleNextChannel}
                                             aria-label="Channel Berikutnya"
                                             title="Channel Berikutnya"
-                                            className="cinema-focus flex h-8 w-8 items-center justify-center rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition active:scale-95"
+                                            className="cinema-focus flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition active:scale-95"
                                         >
                                             <ChevronRight className="h-4 w-4" />
                                         </button>
@@ -737,7 +737,7 @@ export default function LiveTv({
                                         type="button"
                                         onClick={toggleMute}
                                         aria-label={isMuted ? 'Nyalakan Suara' : 'Bisukan Suara'}
-                                        className="cinema-focus flex h-9 w-9 items-center justify-center rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition active:scale-95"
+                                        className="cinema-focus flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition active:scale-95"
                                     >
                                         {isMuted ? <VolumeX className="h-4 w-4 text-red-500" /> : <Volume2 className="h-4 w-4" />}
                                     </button>
@@ -750,7 +750,7 @@ export default function LiveTv({
                                         onClick={toggleRotation}
                                         aria-label={isLandscape ? 'Mode Potret' : 'Putar Layar ke Lanskap'}
                                         title={isLandscape ? 'Mode Potret' : 'Putar Layar'}
-                                        className="cinema-focus flex h-8 sm:h-9 items-center gap-1 rounded-full bg-white/15 px-2.5 sm:px-3 text-[11px] font-semibold text-white border border-white/15 transition hover:bg-white/25 active:scale-95 tv:hidden"
+                                        className="cinema-focus flex h-8 sm:h-9 pointer-coarse:h-11 pointer-coarse:min-w-11 items-center justify-center gap-1 rounded-full bg-white/15 px-2.5 sm:px-3 text-xs font-semibold text-white border border-white/15 transition hover:bg-white/25 active:scale-95 tv:hidden"
                                     >
                                         <RotateCw className="h-3.5 w-3.5" />
                                         <span className="hidden xs:inline">{isLandscape ? 'Potret' : 'Putar'}</span>
@@ -760,7 +760,7 @@ export default function LiveTv({
                                         type="button"
                                         onClick={toggleFullscreen}
                                         aria-label={isTheater ? 'Keluar Layar Penuh' : 'Layar Penuh'}
-                                        className="cinema-focus flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 text-white transition active:scale-95 border border-white/15"
+                                        className="cinema-focus flex h-8 w-8 sm:h-9 sm:w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 text-white transition active:scale-95 border border-white/15"
                                     >
                                         {isTheater ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
                                     </button>
@@ -784,7 +784,7 @@ export default function LiveTv({
                                     <h1 className="text-base sm:text-lg font-bold text-white truncate">
                                         {activeChannel?.name}
                                     </h1>
-                                    <span className="rounded bg-[#E50914]/20 border border-[#E50914]/50 px-2 py-0.5 text-[10px] font-bold text-[#E50914] uppercase">
+                                    <span className="rounded bg-[#E50914]/20 border border-[#E50914]/50 px-2 py-0.5 text-[11px] font-bold text-red-400 uppercase">
                                         {activeChannel?.category}
                                     </span>
                                 </div>
@@ -810,7 +810,7 @@ export default function LiveTv({
                                         type="button"
                                         onClick={() => setSelectedCategory(cat.id)}
                                         className={cn(
-                                            'cinema-focus shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition active:scale-95',
+                                            'cinema-focus flex min-h-8 shrink-0 items-center rounded-full px-3 text-xs font-semibold transition active:scale-95 pointer-coarse:min-h-11 pointer-coarse:px-4 pointer-coarse:text-sm tv:min-h-10 tv:text-sm',
                                             isSelected
                                                 ? 'bg-[#E50914] text-white shadow-md'
                                                 : 'bg-zinc-900/80 text-zinc-400 hover:bg-zinc-800 hover:text-white border border-white/5',
@@ -824,13 +824,14 @@ export default function LiveTv({
 
                         {/* Bilah Pencarian Channel */}
                         <div className="relative">
-                            <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
+                            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" aria-hidden="true" />
                             <input
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Cari nama channel TV..."
-                                className="w-full rounded-lg border border-white/10 bg-zinc-900/80 py-2 pr-3 pl-9 text-xs text-white placeholder-zinc-500 focus:border-[#E50914] focus:outline-none"
+                                aria-label="Cari channel"
+                                className="cinema-focus min-h-11 w-full rounded-lg border border-white/20 bg-zinc-900/80 py-2 pr-3 pl-9 text-sm text-white placeholder-zinc-400 focus:border-[#E50914]"
                             />
                         </div>
 
@@ -839,7 +840,7 @@ export default function LiveTv({
                             kalau tidak terpotong oleh wadah gulir ini. */}
                         <div className="space-y-2 max-h-130 overflow-y-auto no-scrollbar p-1 tv:max-h-[calc(100dvh-13rem)]">
                             {filteredChannels.length === 0 ? (
-                                <div className="p-8 text-center text-xs text-zinc-500">
+                                <div className="p-8 text-center text-sm text-zinc-400">
                                     Tidak ada channel yang cocok dengan pencarian Anda.
                                 </div>
                             ) : (
@@ -887,30 +888,30 @@ export default function LiveTv({
                                                 <div className="flex items-center justify-between gap-1">
                                                     <p
                                                         className={cn(
-                                                            'truncate text-xs font-bold',
-                                                            isCurrent ? 'text-[#E50914]' : 'text-white',
+                                                            'truncate text-sm font-bold',
+                                                            isCurrent ? 'text-red-400' : 'text-white',
                                                         )}
                                                     >
                                                         {channel.name}
                                                     </p>
                                                     {channel.badge && (
-                                                        <span className="shrink-0 text-[9px] font-bold text-zinc-400 bg-white/5 px-1 py-0.5 rounded">
+                                                        <span className="shrink-0 text-[11px] font-bold text-zinc-400 bg-white/5 px-1 py-0.5 rounded">
                                                             {channel.badge}
                                                         </span>
                                                     )}
                                                 </div>
-                                                <p className="mt-0.5 truncate text-[10px] text-zinc-400">
+                                                <p className="mt-0.5 truncate text-xs text-zinc-400">
                                                     {channel.description || channel.category}
                                                 </p>
                                             </div>
 
                                             {/* Status Badge */}
                                             {isCurrent ? (
-                                                <div className="flex items-center gap-1 rounded bg-[#E50914] px-1.5 py-0.5 text-[9px] font-black text-white shrink-0">
+                                                <div className="flex items-center gap-1 rounded bg-[#E50914] px-1.5 py-0.5 text-[11px] font-black text-white shrink-0">
                                                     <span>DIPUTAR</span>
                                                 </div>
                                             ) : (
-                                                <div className="flex items-center gap-1 text-[9px] font-semibold text-zinc-500 group-hover:text-zinc-300 shrink-0">
+                                                <div className="flex items-center gap-1 text-zinc-400 group-hover:text-zinc-200 shrink-0" aria-hidden="true">
                                                     <Play className="h-3 w-3" />
                                                 </div>
                                             )}

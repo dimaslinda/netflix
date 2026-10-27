@@ -100,26 +100,30 @@
     --sidebar-ring: oklch(0.87 0 0);
 }
 
+/* Komponen shadcn (formulir masuk dan pengaturan) memakai palet yang sama
+   dengan lapisan sinema di bawah, supaya halaman akun tidak terasa seperti
+   aplikasi lain. --input sengaja lebih terang dari --border: batas kolom isian
+   harus mencapai kontras 3:1 terhadap latar, garis pemisah tidak. */
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    --background: #0a0a0b;
+    --foreground: #f4f4f5;
+    --card: #141416;
+    --card-foreground: #f4f4f5;
+    --popover: #1c1c1f;
+    --popover-foreground: #f4f4f5;
+    --primary: #f4f4f5;
+    --primary-foreground: #0a0a0b;
+    --secondary: #1c1c1f;
+    --secondary-foreground: #f4f4f5;
+    --muted: #1c1c1f;
+    --muted-foreground: #a8a8ad;
+    --accent: #1c1c1f;
+    --accent-foreground: #f4f4f5;
     --destructive: oklch(0.396 0.141 25.723);
     --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
+    --border: #2a2a2e;
+    --input: #66666d;
+    --ring: #e50914;
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.08);

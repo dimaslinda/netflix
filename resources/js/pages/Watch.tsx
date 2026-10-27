@@ -1,5 +1,5 @@
 import { ScreenOrientation } from '@capacitor/screen-orientation';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
     LayoutGrid,
@@ -15,13 +15,20 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import BrandMark from '@/components/netflix/BrandMark';
 import { useBackHandler } from '@/hooks/use-back-handler';
 import { useFocusScope } from '@/hooks/use-focus-scope';
 import { useRemotePlayerControl } from '@/hooks/use-remote-player-control';
 import { useTvMode } from '@/hooks/use-tv-mode';
 import { saveContinueWatching } from '@/lib/continue-watching';
+import {
+    DEFAULT_SERVER_ID,
+    findStreamServer,
+    STREAM_SERVERS,
+} from '@/lib/player/servers';
 import type { NativeTvStatus } from '@/lib/tv/native-remote';
 import { cn } from '@/lib/utils';
+import type { SharedData } from '@/types';
 import type { TmdbDetails, TmdbEpisode, TmdbSeasonDetails } from '@/types/tmdb';
 
 interface WatchProps {
@@ -34,79 +41,6 @@ interface WatchProps {
     backdrop_path?: string;
 }
 
-interface ServerProvider {
-    id: string;
-    name: string;
-    shortName: string;
-    getUrl: (params: {
-        id: string;
-        type: 'movie' | 'tv';
-        season: string;
-        episode: string;
-    }) => string;
-}
-
-const SERVERS: ServerProvider[] = [
-    {
-        id: 'vidlink',
-        name: 'Server 1 (VidLink)',
-        shortName: 'VidLink',
-        getUrl: ({ id, type, season, episode }) => {
-            const base = 'https://vidlink.pro';
-            const query = [
-                'primaryColor=e50914',
-                'secondaryColor=ffffff',
-                'iconColor=e50914',
-                'icons=default',
-                'player=default',
-                'title=true',
-                'poster=true',
-                'autoplay=false',
-                'nextbutton=true',
-            ].join('&');
-            return type === 'tv'
-                ? `${base}/tv/${id}/${season}/${episode}?${query}`
-                : `${base}/movie/${id}?${query}`;
-        },
-    },
-    {
-        id: 'vidnest',
-        name: 'Server 2 (VidNest)',
-        shortName: 'VidNest',
-        getUrl: ({ id, type, season, episode }) =>
-            type === 'tv'
-                ? `https://vidnest.fun/tv/${id}/${season}/${episode}`
-                : `https://vidnest.fun/movie/${id}`,
-    },
-    {
-        id: 'vidsrc_ru',
-        name: 'Server 3 (VidSrc RU)',
-        shortName: 'VidSrc RU',
-        getUrl: ({ id, type, season, episode }) =>
-            type === 'tv'
-                ? `https://vidsrcme.ru/embed/tv?tmdb=${id}&season=${season}&episode=${episode}`
-                : `https://vidsrcme.ru/embed/movie?tmdb=${id}`,
-    },
-    {
-        id: 'vidsrc_to',
-        name: 'Server 4 (VidSrc TO)',
-        shortName: 'VidSrc TO',
-        getUrl: ({ id, type, season, episode }) =>
-            type === 'tv'
-                ? `https://vidsrc.to/embed/tv/${id}/${season}/${episode}`
-                : `https://vidsrc.to/embed/movie/${id}`,
-    },
-    {
-        id: '2embed',
-        name: 'Server 5 (2Embed)',
-        shortName: '2Embed',
-        getUrl: ({ id, type, season, episode }) =>
-            type === 'tv'
-                ? `https://www.2embed.cc/embedtv/${id}&s=${season}&e=${episode}`
-                : `https://www.2embed.cc/embed/${id}`,
-    },
-];
-
 export default function Watch({
     type,
     id,
@@ -118,7 +52,8 @@ export default function Watch({
 }: WatchProps) {
     const [currentSeason, setCurrentSeason] = useState(initialSeason);
     const [currentEpisode, setCurrentEpisode] = useState(initialEpisode);
-    const [activeServerId, setActiveServerId] = useState<string>('vidlink');
+    const [activeServerId, setActiveServerId] =
+        useState<string>(DEFAULT_SERVER_ID);
 
     // Simpan rute asal sebelum masuk ke halaman tonton agar tombol kembali tidak terjebak di riwayat iframe
     const [returnUrl] = useState<string>(() => {
@@ -152,6 +87,7 @@ export default function Watch({
     const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const isTv = useTvMode();
+    const isSignedIn = Boolean(usePage<SharedData>().props.auth?.user);
     const controlButtonRef = useRef<HTMLButtonElement>(null);
     const episodeDrawerRef = useRef<HTMLElement>(null);
     const remote = useRemotePlayerControl({
@@ -272,8 +208,9 @@ export default function Watch({
             episode: type === 'tv' ? currentEpisode : undefined,
             episodeTitle: currentEpisodeData?.name,
             progress: 30,
-        });
+        }, { syncAccount: isSignedIn });
     }, [
+        isSignedIn,
         id,
         type,
         details,
@@ -577,9 +514,10 @@ export default function Watch({
         details?.name ??
         (type === 'tv' ? 'Serial TV' : 'Film');
 
-    const activeServer = useMemo(() => {
-        return SERVERS.find((s) => s.id === activeServerId) ?? SERVERS[0];
-    }, [activeServerId]);
+    const activeServer = useMemo(
+        () => findStreamServer(activeServerId),
+        [activeServerId],
+    );
 
     const embedUrl = useMemo(() => {
         return activeServer.getUrl({
@@ -612,22 +550,17 @@ export default function Watch({
                         type="button"
                         onClick={handleBack}
                         aria-label="Kembali"
-                        className="cinema-focus flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
+                        className="cinema-focus flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
                     >
                         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                     </button>
 
                     <div className="flex min-w-0 flex-col">
-                        <div className="flex items-center gap-1.5">
-                            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#E50914] text-[9px] font-black text-white">
-                                N
-                            </span>
-                            <h1 className="truncate text-xs font-bold text-white max-w-45 xs:max-w-[240px]">
-                                {title}
-                            </h1>
-                        </div>
+                        <h1 className="truncate text-sm font-bold text-white">
+                            {title}
+                        </h1>
                         {type === 'tv' && (
-                            <p className="truncate text-[10px] text-zinc-400">
+                            <p className="truncate text-xs text-zinc-400">
                                 M{currentSeason} : E{currentEpisode}
                                 {currentEpisodeData?.name ? ` - ${currentEpisodeData.name}` : ''}
                             </p>
@@ -635,17 +568,21 @@ export default function Watch({
                     </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1.5">
+                {/* Tombol di sini sengaja ikon saja (berlabel aria) setinggi
+                    44px. Versi berteks dulu memotong judul menjadi "Breaking
+                    ..." di layar 390px. Layar Penuh tidak dipasang di potret:
+                    Putar Layar sudah membawa video ke lanskap penuh, dan
+                    pemutar di dalam iframe punya tombol layar penuh sendiri. */}
+                <div className="flex shrink-0 items-center gap-1">
                     {/* Tombol Putar Layar ke Lanskap */}
                     <button
                         type="button"
                         onClick={toggleRotation}
                         aria-label="Putar Layar ke Mode Lanskap"
                         title="Putar Layar (Lanskap)"
-                        className="cinema-focus flex h-8 items-center gap-1 rounded-full bg-white/10 px-2.5 text-[11px] font-semibold text-white transition hover:bg-white/20 active:scale-95"
+                        className="cinema-focus flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
                     >
-                        <RotateCw className="h-3.5 w-3.5 text-zinc-200" />
-                        <span>Putar</span>
+                        <RotateCw className="h-5 w-5 text-zinc-200" aria-hidden="true" />
                     </button>
 
                     {type === 'tv' && nextEpisode && (
@@ -653,10 +590,9 @@ export default function Watch({
                             type="button"
                             onClick={handleNextEpisode}
                             aria-label="Episode Berikutnya"
-                            className="cinema-focus flex h-8 items-center gap-1 rounded-full bg-white/10 px-2.5 text-[11px] font-semibold text-white transition hover:bg-white/20 active:scale-95"
+                            className="cinema-focus flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
                         >
-                            <SkipForward className="h-3.5 w-3.5" />
-                            <span className="hidden xs:inline">Lanjut</span>
+                            <SkipForward className="h-5 w-5" aria-hidden="true" />
                         </button>
                     )}
                     {type === 'tv' && (
@@ -671,24 +607,11 @@ export default function Watch({
                                 }
                             }}
                             aria-label="Ke Daftar Episode"
-                            className="cinema-focus flex h-8 items-center gap-1 rounded-full bg-[#E50914] px-2.5 text-[11px] font-semibold text-white transition hover:bg-[#b80710] active:scale-95"
+                            className="cinema-focus flex h-11 w-11 items-center justify-center rounded-full bg-[#E50914] text-white transition hover:bg-[#b80710] active:scale-95"
                         >
-                            <LayoutGrid className="h-3.5 w-3.5" />
-                            <span>Episode</span>
+                            <LayoutGrid className="h-5 w-5" aria-hidden="true" />
                         </button>
                     )}
-                    <button
-                        type="button"
-                        onClick={toggleFullscreen}
-                        aria-label={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}
-                        className="cinema-focus flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
-                    >
-                        {isFullscreen ? (
-                            <Minimize className="h-4 w-4" />
-                        ) : (
-                            <Maximize className="h-4 w-4" />
-                        )}
-                    </button>
                 </div>
             </header>
 
@@ -714,23 +637,21 @@ export default function Watch({
                             type="button"
                             onClick={handleBack}
                             aria-label="Kembali"
-                            className="pointer-events-auto cinema-focus flex h-10 w-10 md:h-11 md:w-11 shrink-0 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-white/20 active:scale-95 border border-white/15 backdrop-blur-md"
+                            className="pointer-events-auto cinema-focus flex h-10 w-10 md:h-11 md:w-11 pointer-coarse:h-11 pointer-coarse:w-11 shrink-0 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-white/20 active:scale-95 border border-white/15 backdrop-blur-md"
                         >
                             <ArrowLeft className="h-5 w-5 md:h-6 md:w-6" aria-hidden="true" />
                         </button>
 
                         <div className="flex min-w-0 flex-col">
                             <div className="flex items-center gap-2">
-                                <span className="flex h-4.5 w-4.5 md:h-5 md:w-5 shrink-0 items-center justify-center rounded bg-[#E50914] text-[9px] md:text-[10px] font-black text-white">
-                                    N
-                                </span>
+                                <BrandMark symbolOnly />
                                 <h1 className="truncate text-sm md:text-base font-bold text-white drop-shadow max-w-50 xs:max-w-xs md:max-w-md">
                                     {title}
                                 </h1>
                             </div>
 
                             {type === 'tv' && (
-                                <p className="truncate text-[11px] md:text-xs text-zinc-300 drop-shadow">
+                                <p className="truncate text-xs text-zinc-300 drop-shadow">
                                     M{currentSeason} : E{currentEpisode}
                                     {currentEpisodeData?.name ? ` - ${currentEpisodeData.name}` : ''}
                                 </p>
@@ -768,7 +689,7 @@ export default function Watch({
                             onClick={toggleRotation}
                             aria-label={isLandscape ? 'Kembali ke Mode Potret' : 'Putar Layar ke Mode Lanskap'}
                             title={isLandscape ? 'Kembali ke Mode Potret' : 'Putar Layar (Lanskap)'}
-                            className="pointer-events-auto cinema-focus flex h-9 md:h-11 items-center gap-1.5 rounded-full bg-white/15 px-3 md:px-3.5 py-1.5 text-xs font-semibold text-white border border-white/20 backdrop-blur-sm transition hover:bg-white/25 active:scale-95 tv:hidden"
+                            className="pointer-events-auto cinema-focus flex h-9 md:h-11 pointer-coarse:h-11 items-center gap-1.5 rounded-full bg-white/15 px-3 md:px-3.5 py-1.5 text-xs font-semibold text-white border border-white/20 backdrop-blur-sm transition hover:bg-white/25 active:scale-95 tv:hidden"
                         >
                             <RotateCw className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" aria-hidden="true" />
                             <span>{isLandscape ? 'Potret' : 'Putar Layar'}</span>
@@ -779,7 +700,7 @@ export default function Watch({
                                 type="button"
                                 onClick={handleNextEpisode}
                                 aria-label={`Putar Episode Berikutnya: Episode ${nextEpisode.episode_number}`}
-                                className="pointer-events-auto cinema-focus flex h-9 md:h-11 items-center gap-1.5 rounded-full bg-white/15 px-3 md:px-3.5 py-1.5 text-xs font-semibold text-white border border-white/20 backdrop-blur-sm transition hover:bg-white/25 active:scale-95"
+                                className="pointer-events-auto cinema-focus flex h-9 md:h-11 pointer-coarse:h-11 items-center gap-1.5 rounded-full bg-white/15 px-3 md:px-3.5 py-1.5 text-xs font-semibold text-white border border-white/20 backdrop-blur-sm transition hover:bg-white/25 active:scale-95"
                             >
                                 <SkipForward className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" aria-hidden="true" />
                                 <span className="hidden sm:inline">Berikutnya</span>
@@ -791,7 +712,7 @@ export default function Watch({
                                 type="button"
                                 onClick={openEpisodeDrawer}
                                 aria-label="Buka Daftar Episode"
-                                className="pointer-events-auto cinema-focus flex h-9 md:h-11 items-center gap-1.5 rounded-full bg-black/70 px-3 md:px-4 py-1.5 text-xs font-semibold text-white border border-white/15 backdrop-blur-md transition hover:bg-white/20 active:scale-95"
+                                className="pointer-events-auto cinema-focus flex h-9 md:h-11 pointer-coarse:h-11 items-center gap-1.5 rounded-full bg-black/70 px-3 md:px-4 py-1.5 text-xs font-semibold text-white border border-white/15 backdrop-blur-md transition hover:bg-white/20 active:scale-95"
                             >
                                 <LayoutGrid className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" aria-hidden="true" />
                                 <span>Episode</span>
@@ -804,7 +725,7 @@ export default function Watch({
                             aria-label={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}
                             // Aplikasi TV sudah memenuhi layar, dan Fullscreen
                             // API di WebView TV tidak selalu tersedia.
-                            className="pointer-events-auto cinema-focus hidden sm:flex h-9 w-9 md:h-11 md:w-11 items-center justify-center rounded-full bg-black/70 text-white border border-white/15 backdrop-blur-md transition hover:bg-white/20 active:scale-95 tv:hidden"
+                            className="pointer-events-auto cinema-focus hidden sm:flex h-9 w-9 md:h-11 md:w-11 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-full bg-black/70 text-white border border-white/15 backdrop-blur-md transition hover:bg-white/20 active:scale-95 tv:hidden"
                         >
                             {isFullscreen ? (
                                 <Minimize className="h-4 w-4" />
@@ -820,10 +741,10 @@ export default function Watch({
                     data-tv-row
                     className="pointer-events-auto no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto border-t border-white/10 py-2"
                 >
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 pr-1">
+                    <span className="text-xs font-bold text-zinc-400 pr-1">
                         Server:
                     </span>
-                    {SERVERS.map((server) => {
+                    {STREAM_SERVERS.map((server) => {
                         const isActive = server.id === activeServerId;
                         return (
                             <button
@@ -835,7 +756,9 @@ export default function Watch({
                                     resetHideTimer();
                                 }}
                                 className={cn(
-                                    'cinema-focus flex shrink-0 items-center gap-1 rounded-full px-2.5 md:px-3 py-1 text-[11px] md:text-xs font-bold transition active:scale-95',
+                                    // Header ini juga tampil di ponsel lanskap,
+                                    // jadi target sentuh dibesarkan di layar sentuh.
+                                    'cinema-focus flex shrink-0 items-center gap-1 rounded-full px-2.5 md:px-3 py-1 pointer-coarse:min-h-11 text-[11px] md:text-xs font-bold transition active:scale-95',
                                     isActive
                                         ? 'bg-[#E50914] text-white shadow-md ring-2 ring-red-500/50'
                                         : 'bg-zinc-900/90 text-zinc-300 hover:bg-zinc-800 hover:text-white border border-white/10 backdrop-blur-sm',
@@ -846,8 +769,8 @@ export default function Watch({
                         );
                     })}
 
-                    <span className="text-[10px] md:text-[11px] text-zinc-400 pl-2 hidden sm:inline tv:hidden">
-                        💡 Takarir (CC) dapat diaktifkan langsung di tombol CC pemutar video
+                    <span className="text-xs text-zinc-400 pl-2 hidden sm:inline tv:hidden">
+                        Takarir (CC) diaktifkan lewat tombol CC di pemutar
                     </span>
                 </div>
 
@@ -900,7 +823,10 @@ export default function Watch({
                         // Di TV menu atas yang menggantikan tombol-tombol ini,
                         // dan saat kursor aktif tombol ini hanya akan ikut
                         // terketuk di atas kontrol pemutar.
-                        'pointer-events-auto fixed top-3.5 inset-x-3.5 z-40 flex items-center justify-between transition-all duration-300 tv:hidden',
+                        // tv:hidden! harus !important: layar TV 960x540 juga cocok
+                        // dengan kueri lanskap pendek, dan mobile-landscape-visible
+                        // sendiri memakai !important.
+                        'pointer-events-auto fixed top-3.5 inset-x-3.5 z-40 hidden items-center justify-between transition-all duration-300 md:flex mobile-landscape-visible tv:hidden!',
                         showUi || isEpisodeDrawerOpen
                             ? 'opacity-0 pointer-events-none -translate-y-2'
                             : 'opacity-85 hover:opacity-100 translate-y-0',
@@ -912,7 +838,7 @@ export default function Watch({
                         onClick={handleBack}
                         aria-label="Kembali"
                         title="Kembali"
-                        className="cinema-focus flex h-10 w-10 items-center justify-center rounded-full bg-black/80 text-white border border-white/20 shadow-xl backdrop-blur-md transition hover:bg-black hover:scale-105 active:scale-95"
+                        className="cinema-focus flex h-10 w-10 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-full bg-black/80 text-white border border-white/20 shadow-xl backdrop-blur-md transition hover:bg-black hover:scale-105 active:scale-95"
                     >
                         <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                     </button>
@@ -924,10 +850,10 @@ export default function Watch({
                             onClick={toggleRotation}
                             aria-label={isLandscape ? 'Mode Potret' : 'Putar Layar'}
                             title={isLandscape ? 'Kembali ke Potret' : 'Putar Layar (Lanskap)'}
-                            className="cinema-focus flex h-10 items-center gap-1.5 rounded-full bg-black/80 px-3.5 text-xs font-semibold text-white border border-white/20 shadow-xl backdrop-blur-md transition hover:bg-black hover:scale-105 active:scale-95"
+                            className="cinema-focus flex h-10 pointer-coarse:h-11 items-center gap-1.5 rounded-full bg-black/80 px-3.5 text-xs font-semibold text-white border border-white/20 shadow-xl backdrop-blur-md transition hover:bg-black hover:scale-105 active:scale-95"
                         >
                             <RotateCw className="h-4 w-4 text-zinc-200" />
-                            <span className="text-[11px]">{isLandscape ? 'Potret' : 'Putar'}</span>
+                            <span className="text-xs">{isLandscape ? 'Potret' : 'Putar'}</span>
                         </button>
 
                         <button
@@ -935,10 +861,10 @@ export default function Watch({
                             onClick={() => resetHideTimer()}
                             aria-label="Tampilkan Pilihan Server & Episode"
                             title="Menu Server & Kontrol"
-                            className="cinema-focus flex h-10 items-center gap-1.5 rounded-full bg-black/80 px-3.5 text-xs font-semibold text-white border border-white/20 shadow-xl backdrop-blur-md transition hover:bg-black hover:scale-105 active:scale-95"
+                            className="cinema-focus flex h-10 pointer-coarse:h-11 items-center gap-1.5 rounded-full bg-black/80 px-3.5 text-xs font-semibold text-white border border-white/20 shadow-xl backdrop-blur-md transition hover:bg-black hover:scale-105 active:scale-95"
                         >
                             <Server className="h-4 w-4 text-[#E50914]" />
-                            <span className="text-[11px]">Server</span>
+                            <span className="text-xs">Server</span>
                         </button>
                     </div>
                 </div>
@@ -949,19 +875,20 @@ export default function Watch({
                 {/* Pemilihan Server di Mobile (Scroll Horizontal Rapi) */}
                 <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs text-zinc-400">
-                        <span className="font-semibold uppercase tracking-wider text-[11px]">Pilih Server:</span>
-                        <span className="text-[10px] text-zinc-500">Takarir ada di tombol CC player</span>
+                        <span className="font-semibold text-zinc-300">Pilih server</span>
+                        <span className="text-zinc-400">Takarir: tombol CC di pemutar</span>
                     </div>
                     <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-                        {SERVERS.map((server) => {
+                        {STREAM_SERVERS.map((server) => {
                             const isActive = server.id === activeServerId;
                             return (
                                 <button
                                     key={server.id}
                                     type="button"
+                                    aria-pressed={isActive}
                                     onClick={() => setActiveServerId(server.id)}
                                     className={cn(
-                                        'cinema-focus flex shrink-0 items-center justify-center rounded-full px-3.5 py-1.5 text-xs font-bold transition active:scale-95',
+                                        'cinema-focus flex min-h-11 shrink-0 items-center justify-center rounded-full px-3.5 py-1.5 text-xs font-bold transition active:scale-95',
                                         isActive
                                             ? 'bg-[#E50914] text-white shadow-md ring-2 ring-red-500/50'
                                             : 'bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-zinc-700 hover:text-white',
@@ -980,7 +907,7 @@ export default function Watch({
                         {title}
                     </h2>
                     {type === 'tv' && currentEpisodeData && (
-                        <p className="mt-0.5 text-xs font-medium text-[#E50914]">
+                        <p className="mt-0.5 text-xs font-medium text-red-400">
                             M{currentSeason} : E{currentEpisode} - {currentEpisodeData.name}
                         </p>
                     )}
@@ -1004,7 +931,7 @@ export default function Watch({
                                     value={browseSeason}
                                     onChange={(e) => setBrowseSeason(e.target.value)}
                                     aria-label="Pilih Musim"
-                                    className="cinema-focus rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-xs font-medium text-white"
+                                    className="cinema-focus min-h-11 rounded-lg border border-zinc-600 bg-zinc-900 px-3 text-sm font-medium text-white"
                                 >
                                     {seasonList.map((s) => (
                                         <option key={s.season_number} value={s.season_number}>
@@ -1056,7 +983,7 @@ export default function Watch({
                                                     <Play className="h-4 w-4 fill-white text-white" />
                                                 </div>
                                                 {isCurrent && (
-                                                    <div className="absolute bottom-1 left-1 rounded bg-[#E50914] px-1 py-0.5 text-[8px] font-bold text-white">
+                                                    <div className="absolute bottom-1 left-1 rounded bg-[#E50914] px-1.5 py-0.5 text-[11px] font-bold text-white">
                                                         DIPUTAR
                                                     </div>
                                                 )}
@@ -1066,19 +993,19 @@ export default function Watch({
                                                 <div className="flex items-center justify-between gap-1">
                                                     <p
                                                         className={cn(
-                                                            'truncate text-xs font-bold',
-                                                            isCurrent ? 'text-[#E50914]' : 'text-white',
+                                                            'truncate text-sm font-bold',
+                                                            isCurrent ? 'text-red-400' : 'text-white',
                                                         )}
                                                     >
                                                         {ep.episode_number}. {ep.name}
                                                     </p>
                                                     {ep.runtime ? (
-                                                        <span className="shrink-0 text-[10px] text-zinc-400">
+                                                        <span className="shrink-0 text-xs text-zinc-400">
                                                             {ep.runtime}m
                                                         </span>
                                                     ) : null}
                                                 </div>
-                                                <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-zinc-400">
+                                                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-400">
                                                     {ep.overview || 'Sinopsis episode belum tersedia.'}
                                                 </p>
                                             </div>
@@ -1202,7 +1129,7 @@ export default function Watch({
                                         onChange={(e) =>
                                             setBrowseSeason(e.target.value)
                                         }
-                                        className="cinema-focus w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm font-medium text-white transition hover:border-zinc-500"
+                                        className="cinema-focus min-h-11 w-full rounded border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm font-medium text-white transition hover:border-zinc-500"
                                     >
                                         {seasonList.map((s) => (
                                             <option
@@ -1282,7 +1209,7 @@ export default function Watch({
                                                     <Play className="h-5 w-5 fill-white text-white" />
                                                 </div>
                                                 {isCurrent && (
-                                                    <div className="absolute bottom-1 left-1 rounded bg-[#E50914] px-1.5 py-0.5 text-[9px] font-bold text-white">
+                                                    <div className="absolute bottom-1 left-1 rounded bg-[#E50914] px-1.5 py-0.5 text-[11px] font-bold text-white">
                                                         DIPUTAR
                                                     </div>
                                                 )}
@@ -1294,7 +1221,7 @@ export default function Watch({
                                                         className={cn(
                                                             'truncate text-sm font-bold',
                                                             isCurrent
-                                                                ? 'text-[#E50914]'
+                                                                ? 'text-red-400'
                                                                 : 'text-white',
                                                         )}
                                                     >
@@ -1302,13 +1229,13 @@ export default function Watch({
                                                         {ep.name}
                                                     </p>
                                                     {ep.runtime ? (
-                                                        <span className="shrink-0 text-[11px] text-zinc-400">
+                                                        <span className="shrink-0 text-xs text-zinc-400">
                                                             {ep.runtime}m
                                                         </span>
                                                     ) : null}
                                                 </div>
 
-                                                <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-zinc-400">
+                                                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-400">
                                                     {ep.overview ||
                                                         'Sinopsis episode belum tersedia.'}
                                                 </p>
@@ -1337,7 +1264,7 @@ export default function Watch({
 function EpisodeStill({ path, alt }: { path?: string | null; alt: string }) {
     if (!path) {
         return (
-            <div className="flex h-full w-full items-center justify-center bg-zinc-800 text-[10px] text-zinc-500">
+            <div className="flex h-full w-full items-center justify-center bg-zinc-800 text-xs text-zinc-400">
                 Tanpa gambar
             </div>
         );

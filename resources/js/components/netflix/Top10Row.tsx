@@ -139,7 +139,7 @@ export default function Top10Row({ title, movies, onSelect }: Top10RowProps) {
                                         terbaca dari sofa. */}
                                     {isNew && (
                                         <div className="absolute bottom-2 left-1/2 -translate-x-1/2">
-                                            <span className="rounded bg-red-600 px-1.5 py-0.5 text-[8px] font-semibold whitespace-nowrap text-white md:text-[9px] tv:text-xs">
+                                            <span className="rounded bg-red-600 px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-white tv:text-xs">
                                                 Baru ditambahkan
                                             </span>
                                         </div>

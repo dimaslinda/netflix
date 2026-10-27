@@ -1,6 +1,7 @@
 import { Info, Play, Star, Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
+import TrailerBackdrop from '@/components/netflix/TrailerBackdrop';
 import { useTvMode } from '@/hooks/use-tv-mode';
 import { cn } from '@/lib/utils';
 import { Movie } from '@/types/tmdb';
@@ -31,6 +32,8 @@ export default function Hero({ movie, onPlay, onMoreInfo }: HeroProps) {
     const [isMuted, setIsMuted] = useState(true);
     const [trailerUrl, setTrailerUrl] = useState<string | null>(null);
     const [isTrailerVisible, setIsTrailerVisible] = useState(false);
+    const [isTrailerPlaying, setIsTrailerPlaying] = useState(false);
+    const [hasTrailerPlayed, setHasTrailerPlayed] = useState(false);
     const [isArtLoaded, setIsArtLoaded] = useState(false);
 
     const mediaType = movie.media_type ?? 'movie';
@@ -96,6 +99,17 @@ export default function Hero({ movie, onPlay, onMoreInfo }: HeroProps) {
     // Mode TV bisa aktif sesudah cuplikan telanjur dimuat (misalnya lewat
     // ?tv=1), jadi tampilannya ikut dijaga, bukan hanya pemuatannya.
     const showTrailer = !isTv && isTrailerVisible && trailerUrl !== null;
+    // Seni kunci baru diganti cuplikan sesudah YouTube melapor videonya
+    // benar-benar berputar. Lihat TrailerBackdrop.
+    const isTrailerShown = showTrailer && isTrailerPlaying;
+
+    const handleTrailerVisible = useCallback((visible: boolean) => {
+        setIsTrailerPlaying(visible);
+
+        if (visible) {
+            setHasTrailerPlayed(true);
+        }
+    }, []);
 
     // Di TV teks dan tombol tidak menunggu seni kunci: gambar besar lambat
     // dimuat di perangkat TV, dan selama tombol Putar masih transparan remote
@@ -127,7 +141,7 @@ export default function Hero({ movie, onPlay, onMoreInfo }: HeroProps) {
                         onLoad={() => setIsArtLoaded(true)}
                         className={cn(
                             'absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-1000',
-                            showTrailer
+                            isTrailerShown
                                 ? 'opacity-0'
                                 : isArtLoaded
                                   ? 'opacity-100'
@@ -137,15 +151,11 @@ export default function Hero({ movie, onPlay, onMoreInfo }: HeroProps) {
                 )}
 
                 {showTrailer && (
-                    <iframe
+                    <TrailerBackdrop
                         src={trailerUrl}
-                        title={`Cuplikan ${title}`}
-                        allow="autoplay; encrypted-media"
-                        // Latar dekoratif tanpa interaksi. Bila iframe bisa
-                        // difokus, remote TV yang masuk ke dalamnya tidak bisa
-                        // keluar lagi karena tombolnya ditangkap YouTube.
-                        tabIndex={-1}
-                        className="pointer-events-none absolute inset-0 h-full w-full scale-150"
+                        title={title}
+                        onVisibleChange={handleTrailerVisible}
+                        className="scale-150"
                     />
                 )}
 
@@ -219,7 +229,12 @@ export default function Hero({ movie, onPlay, onMoreInfo }: HeroProps) {
                         Rincian
                     </button>
 
-                    {showTrailer && (
+                    {/* Tombol suara baru muncul bila cuplikan pernah
+                        berputar. Cuplikan yang diblokir tidak meninggalkan
+                        tombol yang tidak berbuat apa-apa. Sesudahnya tombol
+                        tetap ada selama cuplikan dimuat ulang dengan suara
+                        baru, supaya fokus keyboard tidak hilang. */}
+                    {showTrailer && hasTrailerPlayed && (
                         <button
                             type="button"
                             onClick={toggleTrailerSound}

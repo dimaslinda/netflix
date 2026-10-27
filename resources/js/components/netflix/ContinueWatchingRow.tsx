@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, Film, Play, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -8,6 +8,7 @@ import {
     type ContinueWatchingItem,
 } from '@/lib/continue-watching';
 import { cn } from '@/lib/utils';
+import type { SharedData } from '@/types';
 
 interface ContinueWatchingRowProps {
     className?: string;
@@ -16,6 +17,7 @@ interface ContinueWatchingRowProps {
 export default function ContinueWatchingRow({
     className,
 }: ContinueWatchingRowProps) {
+    const isSignedIn = Boolean(usePage<SharedData>().props.auth?.user);
     const [items, setItems] = useState<ContinueWatchingItem[]>(() =>
         getContinueWatchingList(),
     );
@@ -84,7 +86,7 @@ export default function ContinueWatchingRow({
 
     const handleRemove = (e: React.MouseEvent, item: ContinueWatchingItem) => {
         e.stopPropagation();
-        removeContinueWatching(item.id, item.type);
+        removeContinueWatching(item.id, item.type, { syncAccount: isSignedIn });
         setItems((prev) =>
             prev.filter((i) => !(i.id === item.id && i.type === item.type)),
         );

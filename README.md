@@ -28,12 +28,9 @@ Aplikasi web streaming video premium dengan pengalaman visual ala **Netflix** da
 
 ### 2. Multi-Server Streaming Video Player
 
-- Pemutar video fleksibel dengan dukungan multi-server bawaan untuk menjamin ketersediaan tontonan:
-  - **Server 1 (Default)**: VidLink (Dukungan subtitle dan pemutaran cepat)
-  - **Server 2**: VidNest
-  - **Server 3**: Embed.su
-  - **Server 4**: Smashystream
-  - **Server 5**: 2Embed
+- Dua server, didefinisikan di `resources/js/lib/player/servers.ts`:
+  - **Server Utama (Default)**: frameXTV (`https://framextv.cc/embed/...`). Pemutarnya menggabungkan puluhan sumber dan pindah sendiri ke sumber lain bila satu sumber mati.
+  - **Server Cadangan**: VidLink, dipanggil langsung. Dipakai saat frameXTV sendiri tidak bisa diakses, karena semua sumber frameXTV ikut mati bersamanya.
 - Selector episode dan season interaktif untuk serial televisi (TV Series).
 - Tombol navigasi kembali (*Back Button*) cerdas yang mengarahkan pemirsa kembali ke riwayat rute sebelumnya tanpa memicu reload halaman server.
 
@@ -50,7 +47,7 @@ Aplikasi web streaming video premium dengan pengalaman visual ala **Netflix** da
 ### 4. Sistem Akun Pengguna Mandiri Khas Netflix (`/account`)
 
 - Menggantikan sepenuhnya dashboard admin generik dengan halaman akun bernuansa Netflix murni (tanpa sidebar admin).
-- **Preset Avatar Netflix**: 6 pilihan avatar SVG senyuman khas (*Merah Netflix*, *Biru Cool*, *Kuning Ceria*, *Hijau Santai*, *Ungu Misterius*, *Hitam Ninja*).
+- **Preset Avatar Netflix**: 6 pilihan avatar SVG senyuman khas (*Merah Klasik*, *Biru Cool*, *Kuning Ceria*, *Hijau Santai*, *Ungu Misterius*, *Hitam Ninja*).
 - **Pengaturan Profil**: Ubah nama tampilan, avatar, dan alamat email.
 - **Keamanan Akun**:
   - Ubah kata sandi akun.

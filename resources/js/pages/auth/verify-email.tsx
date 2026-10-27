@@ -11,15 +11,18 @@ import { send } from '@/routes/verification';
 export default function VerifyEmail({ status }: { status?: string }) {
     return (
         <AuthLayout
-            title="Verify email"
-            description="Please verify your email address by clicking on the link we just emailed to you."
+            title="Verifikasi email"
+            description="Kami sudah mengirim tautan verifikasi ke email Anda. Buka tautan itu untuk mengaktifkan akun."
         >
-            <Head title="Email verification" />
+            <Head title="Verifikasi email" />
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    A new verification link has been sent to the email address
-                    you provided during registration.
+                <div
+                    role="status"
+                    className="mb-6 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300"
+                >
+                    Tautan verifikasi baru sudah dikirim ke email yang Anda
+                    daftarkan.
                 </div>
             )}
 
@@ -28,14 +31,14 @@ export default function VerifyEmail({ status }: { status?: string }) {
                     <>
                         <Button disabled={processing} variant="secondary">
                             {processing && <Spinner />}
-                            Resend verification email
+                            Kirim ulang email verifikasi
                         </Button>
 
                         <TextLink
                             href={logout()}
-                            className="mx-auto block text-sm"
+                            className="mx-auto flex w-fit text-sm"
                         >
-                            Log out
+                            Keluar
                         </TextLink>
                     </>
                 )}

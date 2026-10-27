@@ -3,6 +3,7 @@ import { ArrowLeft, Loader2, Play, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import Navbar from '@/components/netflix/Navbar';
+import TrailerBackdrop from '@/components/netflix/TrailerBackdrop';
 import { useTvMode } from '@/hooks/use-tv-mode';
 import { focusInitial } from '@/lib/tv/spatial-navigation';
 import { cn } from '@/lib/utils';
@@ -209,22 +210,26 @@ export default function MovieDetail({ type, id }: MovieDetailProps) {
 
     return (
         <PageShell title={title}>
-            <div className="relative h-[58vh] min-h-[420px] w-full bg-[var(--cinema-raised)]">
-                {trailerEmbed ? (
-                    <iframe
-                        src={trailerEmbed}
-                        title={`Cuplikan ${title}`}
-                        allow="autoplay; encrypted-media; fullscreen"
-                        allowFullScreen
-                        className="h-full w-full"
-                    />
-                ) : artUrl ? (
+            <div className="relative h-[58vh] min-h-[420px] w-full overflow-hidden bg-[var(--cinema-raised)]">
+                {artUrl && (
                     <img
                         src={artUrl}
                         alt=""
-                        className="h-full w-full object-cover"
+                        className="absolute inset-0 h-full w-full object-cover"
                     />
-                ) : null}
+                )}
+
+                {/* Cuplikan menimpa seni kunci hanya sesudah benar-benar
+                    berputar. Dulu iframe langsung tampil, dan cuplikan yang
+                    diblokir menaruh "Video ini tidak tersedia" serta logo
+                    YouTube tepat di belakang judul. */}
+                {trailerEmbed && (
+                    <TrailerBackdrop
+                        src={trailerEmbed}
+                        title={title}
+                        className="scale-150"
+                    />
+                )}
 
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--cinema-base)] via-[var(--cinema-base)]/50 to-transparent" />
 
@@ -400,7 +405,7 @@ export default function MovieDetail({ type, id }: MovieDetailProps) {
                 <aside className="space-y-8 tv:sticky tv:top-20 tv:-m-4 tv:max-h-[calc(100vh-6rem)] tv:self-start tv:overflow-y-auto tv:p-4">
                     {genres.length > 0 && (
                         <section>
-                            <h2 className="text-[11px] font-bold tracking-widest text-[var(--cinema-ink-faint)] uppercase">
+                            <h2 className="text-xs font-bold tracking-widest text-[var(--cinema-ink-faint)] uppercase">
                                 Genre
                             </h2>
                             <ul className="mt-3 flex flex-wrap gap-2">
@@ -418,7 +423,7 @@ export default function MovieDetail({ type, id }: MovieDetailProps) {
 
                     {type === 'tv' && seasonList.length > 0 && (
                         <section>
-                            <h2 className="text-[11px] font-bold tracking-widest text-[var(--cinema-ink-faint)] uppercase">
+                            <h2 className="text-xs font-bold tracking-widest text-[var(--cinema-ink-faint)] uppercase">
                                 Musim
                             </h2>
                             {/*

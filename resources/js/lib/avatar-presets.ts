@@ -9,7 +9,7 @@ export interface AvatarPreset {
 export const AVATAR_PRESETS: AvatarPreset[] = [
     {
         id: 'red_smile',
-        name: 'Merah Netflix',
+        name: 'Merah Klasik',
         bgGradient: 'from-[#E50914] to-[#990000]',
         faceColor: '#FFFFFF',
         borderColor: 'border-red-500',

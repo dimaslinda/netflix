@@ -6,7 +6,6 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { initializeTheme } from './hooks/use-appearance';
 import { runBackHandler, runOverlayBackHandler } from './lib/tv/back-stack';
 import { setNativeCursorMode } from './lib/tv/native-remote';
 import {
@@ -226,5 +225,3 @@ createInertiaApp({
     },
 });
 
-// This will set light / dark mode on load...
-initializeTheme();

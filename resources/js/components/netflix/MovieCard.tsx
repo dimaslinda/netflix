@@ -135,7 +135,7 @@ export default function MovieCard({
                     lapisan komposit sendiri; latar hitam 75% sudah cukup
                     menjaga kontras. */}
                 {rating && (
-                    <span className="absolute top-2 left-2 flex items-center gap-1 rounded bg-black/75 px-1.5 py-0.5 text-[10px] font-bold text-[var(--cinema-ink)] backdrop-blur-sm tv:text-sm tv:backdrop-blur-none">
+                    <span className="absolute top-2 left-2 flex items-center gap-1 rounded bg-black/75 px-1.5 py-0.5 text-[11px] font-bold text-[var(--cinema-ink)] backdrop-blur-sm tv:text-sm tv:backdrop-blur-none">
                         <Star
                             className="h-2.5 w-2.5 fill-[var(--cinema-accent)] text-[var(--cinema-accent)] tv:h-3.5 tv:w-3.5"
                             aria-hidden="true"

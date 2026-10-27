@@ -1,7 +1,8 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     Bookmark,
     Check,
+    ChevronRight,
     Clock,
     KeyRound,
     Lock,
@@ -17,6 +18,7 @@ import Navbar from '@/components/netflix/Navbar';
 import NetflixAvatar from '@/components/netflix/NetflixAvatar';
 import { AVATAR_PRESETS } from '@/lib/avatar-presets';
 import { cn } from '@/lib/utils';
+import { edit as editSettings } from '@/routes/profile';
 
 interface AccountProps {
     user: {
@@ -348,7 +350,7 @@ export default function Account({
                     <button
                         type="button"
                         onClick={() => router.post('/logout')}
-                        className="cinema-focus self-start rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-zinc-300 transition hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-400 sm:self-auto"
+                        className="cinema-focus flex min-h-11 items-center self-start rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-sm font-semibold text-zinc-300 transition hover:border-red-500/50 hover:bg-red-500/10 hover:text-red-400 sm:self-auto"
                     >
                         Keluar dari Sesi
                     </button>
@@ -392,7 +394,7 @@ export default function Account({
                         <div className="max-w-2xl space-y-8">
                             <div>
                                 <h2 className="text-lg font-bold text-white">
-                                    Pilih Avatar Netflix
+                                    Pilih Avatar
                                 </h2>
                                 <p className="text-xs text-zinc-400">
                                     Pilih ikon avatar yang mencerminkan profil Anda.
@@ -419,7 +421,7 @@ export default function Account({
                                                     avatarId={preset.id}
                                                     size="lg"
                                                 />
-                                                <span className="text-[11px] font-semibold text-zinc-300">
+                                                <span className="text-xs font-semibold text-zinc-300">
                                                     {preset.name}
                                                 </span>
                                                 {isSelected && (
@@ -467,7 +469,7 @@ export default function Account({
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
                                         required
-                                        className="cinema-focus w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-[#E50914]"
+                                        className="cinema-focus min-h-11 w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder-zinc-400 focus:border-[#E50914]"
                                     />
                                 </div>
 
@@ -484,7 +486,7 @@ export default function Account({
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
                                         required
-                                        className="cinema-focus w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-[#E50914]"
+                                        className="cinema-focus min-h-11 w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2.5 text-sm text-white placeholder-zinc-400 focus:border-[#E50914]"
                                     />
                                 </div>
 
@@ -544,7 +546,7 @@ export default function Account({
                                             setCurrentPassword(e.target.value)
                                         }
                                         required
-                                        className="cinema-focus w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2 text-sm text-white focus:border-[#E50914]"
+                                        className="cinema-focus w-full rounded-lg border border-white/15 bg-black/60 min-h-11 px-3.5 py-2 text-sm text-white focus:border-[#E50914]"
                                     />
                                 </div>
 
@@ -563,7 +565,7 @@ export default function Account({
                                             setNewPassword(e.target.value)
                                         }
                                         required
-                                        className="cinema-focus w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2 text-sm text-white focus:border-[#E50914]"
+                                        className="cinema-focus w-full rounded-lg border border-white/15 bg-black/60 min-h-11 px-3.5 py-2 text-sm text-white focus:border-[#E50914]"
                                     />
                                 </div>
 
@@ -582,7 +584,7 @@ export default function Account({
                                             setConfirmPassword(e.target.value)
                                         }
                                         required
-                                        className="cinema-focus w-full rounded-lg border border-white/15 bg-black/60 px-3.5 py-2 text-sm text-white focus:border-[#E50914]"
+                                        className="cinema-focus w-full rounded-lg border border-white/15 bg-black/60 min-h-11 px-3.5 py-2 text-sm text-white focus:border-[#E50914]"
                                     />
                                 </div>
 
@@ -645,7 +647,7 @@ export default function Account({
                                                 setCurrentPin(e.target.value)
                                             }
                                             placeholder="4 Digit PIN"
-                                            className="cinema-focus w-36 tracking-widest text-center rounded-lg border border-white/15 bg-black/60 px-3.5 py-2 text-sm text-white focus:border-amber-400"
+                                            className="cinema-focus w-36 tracking-widest text-center rounded-lg border border-white/15 bg-black/60 min-h-11 px-3.5 py-2 text-sm text-white focus:border-amber-400"
                                         />
                                     </div>
                                 )}
@@ -667,7 +669,7 @@ export default function Account({
                                         onChange={(e) => setPin(e.target.value)}
                                         required
                                         placeholder="••••"
-                                        className="cinema-focus w-36 tracking-widest text-center rounded-lg border border-white/15 bg-black/60 px-3.5 py-2 text-sm text-white focus:border-amber-400"
+                                        className="cinema-focus w-36 tracking-widest text-center rounded-lg border border-white/15 bg-black/60 min-h-11 px-3.5 py-2 text-sm text-white focus:border-amber-400"
                                     />
                                 </div>
 
@@ -696,6 +698,28 @@ export default function Account({
                                     )}
                                 </div>
                             </form>
+
+                            {/* Verifikasi dua langkah dan hapus akun hanya ada
+                                di halaman pengaturan. Tanpa tautan ini keduanya
+                                tidak bisa dicapai dari menu mana pun. */}
+                            <Link
+                                href={editSettings()}
+                                className="cinema-focus flex min-h-11 items-center justify-between gap-4 rounded-xl border border-white/10 bg-zinc-900/60 p-6 transition hover:border-white/25 md:col-span-2"
+                            >
+                                <span>
+                                    <span className="block text-sm font-bold text-white">
+                                        Pengaturan lanjutan
+                                    </span>
+                                    <span className="mt-1 block text-sm text-zinc-400">
+                                        Verifikasi dua langkah, ganti email,
+                                        dan hapus akun.
+                                    </span>
+                                </span>
+                                <ChevronRight
+                                    className="h-5 w-5 shrink-0 text-zinc-400"
+                                    aria-hidden="true"
+                                />
+                            </Link>
                         </div>
                     )}
 
@@ -783,7 +807,7 @@ export default function Account({
                                                 <p className="line-clamp-1 text-xs font-bold text-white">
                                                     {item.title}
                                                 </p>
-                                                <span className="text-[10px] font-semibold uppercase text-zinc-400">
+                                                <span className="text-xs font-semibold text-zinc-400">
                                                     {item.media_type === 'tv'
                                                         ? 'Serial TV'
                                                         : 'Film'}
@@ -837,7 +861,7 @@ export default function Account({
                                                             className="h-full w-full object-cover"
                                                         />
                                                     ) : (
-                                                        <div className="flex h-full w-full items-center justify-center text-[10px] text-zinc-500">
+                                                        <div className="flex h-full w-full items-center justify-center text-xs text-zinc-400">
                                                             No Image
                                                         </div>
                                                     )}
@@ -853,7 +877,7 @@ export default function Account({
                                                             {h.episode}
                                                         </p>
                                                     )}
-                                                    <span className="text-[11px] text-zinc-500">
+                                                    <span className="text-xs text-zinc-400">
                                                         Terakhir diputar:{' '}
                                                         {h.last_watched_at
                                                             ? new Date(

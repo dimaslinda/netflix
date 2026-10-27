@@ -13,6 +13,11 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Latar jendela ikut gelap. Capacitor memberi padding native selebar
+             bilah status dan bilah navigasi, dan padding itu menampilkan latar
+             jendela. Tanpa ini HP bertema terang menampilkan strip putih di atas
+             dan di bawah aplikasi yang seluruhnya gelap. -->
+        <item name="android:windowBackground">@color/cinema_base</item>
     </style>
 
 

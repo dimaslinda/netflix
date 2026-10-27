@@ -13,6 +13,14 @@ export interface ContinueWatchingItem {
 
 const STORAGE_KEY = 'weflix_continue_watching';
 
+interface AccountSyncOptions {
+    /**
+     * Kirim juga ke akun di server. Pemanggil mematikannya untuk tamu: server
+     * menjawab 401, dan setiap halaman tonton dulu meninggalkan galat di konsol.
+     */
+    syncAccount?: boolean;
+}
+
 function getXsrfToken(): string {
     if (typeof document === 'undefined') return '';
     const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
@@ -49,6 +57,7 @@ export function getContinueWatchingList(): ContinueWatchingItem[] {
 
 export function saveContinueWatching(
     item: Omit<ContinueWatchingItem, 'updatedAt'>,
+    { syncAccount = true }: AccountSyncOptions = {},
 ): void {
     if (typeof window === 'undefined') return;
 
@@ -84,6 +93,10 @@ export function saveContinueWatching(
         localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
         window.dispatchEvent(new Event('continue-watching-updated'));
 
+        if (!syncAccount) {
+            return;
+        }
+
         // Background sync to user database account if logged in
         fetch('/api/user/watch-history', {
             method: 'POST',
@@ -111,7 +124,11 @@ export function saveContinueWatching(
     }
 }
 
-export function removeContinueWatching(id: string, type: 'movie' | 'tv'): void {
+export function removeContinueWatching(
+    id: string,
+    type: 'movie' | 'tv',
+    { syncAccount = true }: AccountSyncOptions = {},
+): void {
     if (typeof window === 'undefined') return;
     try {
         const current = getContinueWatchingList();
@@ -120,6 +137,10 @@ export function removeContinueWatching(id: string, type: 'movie' | 'tv'): void {
         );
         localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
         window.dispatchEvent(new Event('continue-watching-updated'));
+
+        if (!syncAccount) {
+            return;
+        }
 
         // Background delete from user database account if logged in
         fetch('/api/user/watch-history', {

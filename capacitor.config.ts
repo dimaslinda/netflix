@@ -14,6 +14,14 @@ const config: CapacitorConfig = {
         cleartext: true,
         androidScheme: 'https',
     },
+    plugins: {
+        // Ikon bilah status dan navigasi selalu terang, karena latar aplikasi
+        // selalu gelap. Bawaannya mengikuti tema sistem, sehingga HP bertema
+        // terang menampilkan ikon gelap di atas latar hitam.
+        SystemBars: {
+            style: 'DARK',
+        },
+    },
     android: {
         allowMixedContent: true,
         captureInput: true,

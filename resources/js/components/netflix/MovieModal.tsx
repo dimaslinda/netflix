@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import TrailerBackdrop from '@/components/netflix/TrailerBackdrop';
 import { useBackHandler } from '@/hooks/use-back-handler';
 import { useFocusScope } from '@/hooks/use-focus-scope';
 import { useTvMode } from '@/hooks/use-tv-mode';
@@ -92,6 +93,7 @@ function MovieModalPanel({
         details: TmdbSeasonDetails | null;
     } | null>(null);
     const [isMuted, setIsMuted] = useState(true);
+    const [hasTrailerPlayed, setHasTrailerPlayed] = useState(false);
     const [showSeasonDropdown, setShowSeasonDropdown] = useState(false);
 
     const isTv = useTvMode();
@@ -295,20 +297,24 @@ function MovieModalPanel({
                     Tinggi panel dibatasi agar layar pertama sudah menjelaskan
                     judul ini tanpa menggulir.
                 */}
-                <div className="relative aspect-video w-full tv:aspect-auto tv:h-[60vh]">
-                    {trailerEmbed ? (
-                        <iframe
-                            className="h-full w-full"
+                <div className="relative aspect-video w-full overflow-hidden tv:aspect-auto tv:h-[60vh]">
+                    <img
+                        src={imageUrl}
+                        alt={title}
+                        className="h-full w-full object-cover"
+                    />
+                    {/* Cuplikan baru menimpa gambar sesudah berputar, supaya
+                        cuplikan yang diblokir tidak meninggalkan pesan galat
+                        YouTube di atas judul. */}
+                    {trailerEmbed && (
+                        <TrailerBackdrop
                             src={trailerEmbed}
                             title={title}
-                            allow="autoplay; encrypted-media; fullscreen"
-                            allowFullScreen
-                        />
-                    ) : (
-                        <img
-                            src={imageUrl}
-                            alt={title}
-                            className="h-full w-full object-cover"
+                            onVisibleChange={(visible) => {
+                                if (visible) {
+                                    setHasTrailerPlayed(true);
+                                }
+                            }}
                         />
                     )}
                     <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-[#181818] via-[#181818]/80 to-transparent tv:h-full" />
@@ -383,7 +389,7 @@ function MovieModalPanel({
                             )}
 
                             <div className="ml-auto flex items-center gap-3">
-                                {trailerEmbed && (
+                                {trailerEmbed && hasTrailerPlayed && (
                                     <button
                                         type="button"
                                         className="cinema-focus flex h-11 w-11 items-center justify-center rounded-full border-2 border-zinc-400 text-white transition hover:border-white"

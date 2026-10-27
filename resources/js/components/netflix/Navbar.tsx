@@ -217,7 +217,7 @@ export default function Navbar({ activePath }: NavbarProps) {
                                     }
                                     aria-label="Menu profil akun"
                                     aria-expanded={isProfileOpen}
-                                    className="cinema-focus flex items-center gap-1.5 rounded-sm p-1 transition hover:opacity-85"
+                                    className="cinema-focus flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-sm p-1 transition hover:opacity-85"
                                 >
                                     <NetflixAvatar
                                         avatarId={user.avatar}
@@ -246,7 +246,7 @@ export default function Navbar({ activePath }: NavbarProps) {
                                                 <p className="truncate text-xs font-bold text-white">
                                                     {user.name}
                                                 </p>
-                                                <p className="truncate text-[11px] text-zinc-400">
+                                                <p className="truncate text-xs text-zinc-400">
                                                     {user.email}
                                                 </p>
                                             </div>
@@ -294,7 +294,7 @@ export default function Navbar({ activePath }: NavbarProps) {
                                                 className="cinema-focus flex min-h-11 w-full items-center gap-2.5 rounded px-3 py-2 text-xs font-medium text-red-400 transition hover:bg-red-500/10 hover:text-red-300 focus-visible:bg-red-500/10"
                                             >
                                                 <LogOut className="h-4 w-4" />
-                                                <span>Keluar dari Netflix</span>
+                                                <span>Keluar</span>
                                             </button>
                                         </div>
                                     </div>
@@ -303,7 +303,7 @@ export default function Navbar({ activePath }: NavbarProps) {
                         ) : (
                             <Link
                                 href="/login"
-                                className="cinema-focus rounded bg-[#E50914] px-4 py-1.5 text-xs font-bold text-white transition hover:bg-[#b80710]"
+                                className="cinema-focus flex min-h-10 items-center rounded bg-[#E50914] px-4 text-sm font-bold text-white transition hover:bg-[#b80710] pointer-coarse:min-h-11"
                             >
                                 Masuk
                             </Link>

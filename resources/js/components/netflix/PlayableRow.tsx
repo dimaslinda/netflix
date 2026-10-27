@@ -164,7 +164,7 @@ function RowShell({ children }: { children: React.ReactNode }) {
                     className="flex items-center gap-2 text-[15px] font-bold tracking-tight text-[var(--cinema-ink)] md:text-lg"
                 >
                     Siap ditonton
-                    <span className="rounded-full bg-[var(--cinema-accent)]/15 px-2 py-0.5 text-[10px] font-bold text-[var(--cinema-accent)]">
+                    <span className="rounded-full bg-[var(--cinema-accent)]/15 px-2 py-0.5 text-[11px] font-bold text-[var(--cinema-accent)]">
                         Berkasnya ada
                     </span>
                 </h2>

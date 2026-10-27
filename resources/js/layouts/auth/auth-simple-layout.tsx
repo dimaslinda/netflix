@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { type PropsWithChildren } from 'react';
 
-import AppLogoIcon from '@/components/app-logo-icon';
+import BrandMark from '@/components/netflix/BrandMark';
 import { home } from '@/routes';
 
 interface AuthLayoutProps {
@@ -10,36 +10,45 @@ interface AuthLayoutProps {
     description?: string;
 }
 
+/**
+ * Bingkai halaman masuk, daftar, dan pemulihan akun.
+ *
+ * Memakai lapisan sinema yang sama dengan katalog. Dulu halaman-halaman ini
+ * masih bingkai putih bawaan starter kit, sehingga pemirsa yang menekan Masuk
+ * dari beranda gelap seperti berpindah ke aplikasi lain.
+ */
 export default function AuthSimpleLayout({
     children,
     title,
     description,
 }: PropsWithChildren<AuthLayoutProps>) {
     return (
-        <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
-            <div className="w-full max-w-sm">
-                <div className="flex flex-col gap-8">
-                    <div className="flex flex-col items-center gap-4">
-                        <Link
-                            href={home()}
-                            className="flex flex-col items-center gap-2 font-medium"
-                        >
-                            <div className="mb-1 flex h-9 w-9 items-center justify-center rounded-md">
-                                <AppLogoIcon className="size-9 fill-current text-[var(--foreground)] dark:text-white" />
-                            </div>
-                            <span className="sr-only">{title}</span>
-                        </Link>
+        <div className="flex min-h-svh flex-col bg-[var(--cinema-base)] text-[var(--cinema-ink)]">
+            <header className="px-4 py-4 sm:px-8">
+                <Link
+                    href={home()}
+                    aria-label="LAYAR, kembali ke beranda"
+                    className="cinema-focus inline-flex min-h-11 items-center rounded"
+                >
+                    <BrandMark />
+                </Link>
+            </header>
 
-                        <div className="space-y-2 text-center">
-                            <h1 className="text-xl font-medium">{title}</h1>
-                            <p className="text-center text-sm text-muted-foreground">
+            <main className="flex flex-1 items-start justify-center px-4 pt-6 pb-12 sm:items-center sm:px-6 sm:pt-0">
+                <div className="w-full max-w-sm rounded-[var(--cinema-radius-panel)] border border-[var(--cinema-line)] bg-[var(--cinema-raised)] p-6 sm:p-8">
+                    <div className="mb-6 space-y-2">
+                        <h1 className="text-2xl font-bold tracking-tight">
+                            {title}
+                        </h1>
+                        {description && (
+                            <p className="text-sm leading-relaxed text-[var(--cinema-ink-soft)]">
                                 {description}
                             </p>
-                        </div>
+                        )}
                     </div>
                     {children}
                 </div>
-            </div>
+            </main>
         </div>
     );
 }

@@ -165,7 +165,7 @@ export default function BrandFilterBar({
                                 {provider.badgeText && (
                                     <span
                                         className={cn(
-                                            'rounded px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider tv:text-xs',
+                                            'rounded px-1.5 py-0.5 text-[11px] font-black uppercase tracking-wider tv:text-xs',
                                             isActive
                                                 ? 'bg-white/20 text-white'
                                                 : 'bg-blue-500/20 text-blue-300',
