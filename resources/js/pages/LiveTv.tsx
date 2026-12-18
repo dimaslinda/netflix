@@ -331,6 +331,26 @@ export default function LiveTv({
         setHasError(false);
         setErrorMessage('');
 
+        // Halaman HTTPS tidak boleh memuat siaran HTTP (mixed content), dan
+        // peramban menolaknya tanpa pesan. Aplikasi Android mengizinkannya.
+        if (
+            window.location.protocol === 'https:' &&
+            streamUrl.startsWith('http://') &&
+            !/Android.*; wv\)/.test(navigator.userAgent)
+        ) {
+            if (hlsRef.current) {
+                hlsRef.current.destroy();
+                hlsRef.current = null;
+            }
+            setHasError(true);
+            setErrorMessage(
+                'Kanal ini hanya menyediakan siaran HTTP, yang diblokir peramban di situs HTTPS. Buka lewat aplikasi Android.',
+            );
+            setIsLoading(false);
+
+            return;
+        }
+
         // Prioritaskan suara langsung aktif (unmuted)
         video.muted = false;
         video.volume = 1.0;
@@ -344,7 +364,7 @@ export default function LiveTv({
 
             const hls = new Hls({
                 enableWorker: true,
-                lowLatencyMode: true,
+                lowLatencyMode: false,
                 backBufferLength: 30,
                 maxBufferLength: 30,
                 maxMaxBufferLength: 60,
@@ -374,23 +394,85 @@ export default function LiveTv({
                     });
             });
 
-            hls.on(Hls.Events.ERROR, (_event, data) => {
-                if (data.fatal) {
-                    switch (data.type) {
-                        case Hls.ErrorTypes.NETWORK_ERROR:
-                            hls.startLoad();
-                            break;
-                        case Hls.ErrorTypes.MEDIA_ERROR:
-                            hls.recoverMediaError();
-                            break;
-                        default:
-                            setHasError(true);
-                            setErrorMessage('Siaran sedang mengalami gangguan atau offline sementara.');
-                            setIsLoading(false);
-                            hls.destroy();
-                            break;
-                    }
+            // Dulu galat jaringan fatal diulang tanpa batas, jadi kanal yang
+            // mati di sumbernya hanya menampilkan lingkaran memuat selamanya.
+            // Sekarang dicoba ulang dua kali, lalu pemirsa diberi tahu.
+            let networkRetries = 0;
+            let mediaRecoveries = 0;
+            let hasBuffered = false;
+
+            const fail = (message: string) => {
+                if (hlsRef.current !== hls) return;
+
+                window.clearTimeout(watchdog);
+                setHasError(true);
+                setErrorMessage(message);
+                setIsLoading(false);
+                hls.destroy();
+                hlsRef.current = null;
+            };
+
+            // Daftar putar bisa terbaca padahal potongan videonya tidak
+            // pernah datang. Tanpa batas waktu, layar hanya hitam.
+            const watchdog = window.setTimeout(() => {
+                if (!hasBuffered) {
+                    fail(
+                        'Siaran tidak merespons. Kanal ini kemungkinan sedang tidak mengudara.',
+                    );
                 }
+            }, 20000);
+
+            hls.on(Hls.Events.FRAG_BUFFERED, () => {
+                hasBuffered = true;
+                networkRetries = 0;
+                window.clearTimeout(watchdog);
+                setIsLoading(false);
+            });
+
+            hls.on(Hls.Events.DESTROYING, () => {
+                window.clearTimeout(watchdog);
+            });
+
+            hls.on(Hls.Events.ERROR, (_event, data) => {
+                if (!data.fatal) return;
+
+                if (
+                    data.type === Hls.ErrorTypes.NETWORK_ERROR &&
+                    networkRetries < 2
+                ) {
+                    networkRetries += 1;
+                    const isManifest =
+                        data.details === Hls.ErrorDetails.MANIFEST_LOAD_ERROR ||
+                        data.details === Hls.ErrorDetails.MANIFEST_LOAD_TIMEOUT;
+
+                    window.setTimeout(() => {
+                        if (hlsRef.current !== hls) return;
+
+                        if (isManifest) {
+                            hls.loadSource(streamUrl);
+                        } else {
+                            hls.startLoad();
+                        }
+                    }, 1500);
+
+                    return;
+                }
+
+                if (
+                    data.type === Hls.ErrorTypes.MEDIA_ERROR &&
+                    mediaRecoveries < 2
+                ) {
+                    mediaRecoveries += 1;
+                    hls.recoverMediaError();
+
+                    return;
+                }
+
+                fail(
+                    data.type === Hls.ErrorTypes.NETWORK_ERROR
+                        ? 'Siaran tidak bisa dijangkau. Sumbernya sedang mati atau menolak diputar dari sini.'
+                        : 'Siaran sedang mengalami gangguan atau offline sementara.',
+                );
             });
         } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
             // Dukungan native HLS di Apple Safari / iOS

@@ -15,7 +15,6 @@ class LiveTvService
             ['id' => 'hiburan', 'name' => 'Hiburan'],
             ['id' => 'anak', 'name' => 'Anak & Edukasi'],
             ['id' => 'internasional', 'name' => 'Internasional'],
-            ['id' => 'olahraga', 'name' => 'Olahraga'],
         ];
     }
 
@@ -121,21 +120,11 @@ class LiveTvService
                 'id' => 'tvri-nasional',
                 'name' => 'TVRI Nasional HD',
                 'category' => 'nasional',
-                'stream_url' => 'https://ott-balancer.tvri.go.id/live/eds/DKI/hls/DKI.m3u8',
+                'stream_url' => 'https://ott-balancer.tvri.go.id/live/eds/Nasional/hls/Nasional.m3u8',
                 'logo' => '/images/tv-logos/tvri-nasional.png',
                 'badge' => 'HD',
                 'is_live' => true,
                 'description' => 'Saluran Pemersatu Bangsa, siaran berita resmi kenegaraan, kebudayaan nusantara, dan edukasi.',
-            ],
-            [
-                'id' => 'rri-net',
-                'name' => 'RRI Net HD',
-                'category' => 'nasional',
-                'stream_url' => 'https://private-streaming.rri.go.id/memfs/6f77c7b5-feb2-4935-9f89-e7e9fca0a54a_output_0.m3u8',
-                'logo' => '/images/tv-logos/rri-net.svg',
-                'badge' => 'HD',
-                'is_live' => true,
-                'description' => 'Tonton yang Anda Dengar - siaran visual radio nasional, konser musik, dan berita terkini dari RRI.',
             ],
 
             // ==================== HIBURAN & DAERAH ====================
@@ -158,16 +147,6 @@ class LiveTvService
                 'badge' => 'HD',
                 'is_live' => true,
                 'description' => 'Jaringan televisi regional terluas menyajikan liputan budaya, kearifan lokal, dan informasi daerah.',
-            ],
-            [
-                'id' => 'jtv',
-                'name' => 'JTV Surabaya HD',
-                'category' => 'hiburan',
-                'stream_url' => 'http://122.248.43.242:1935/JTVSURABAYA/_definst_/myStream/playlist.m3u8',
-                'logo' => '/images/tv-logos/jtv.png',
-                'badge' => 'HD',
-                'is_live' => true,
-                'description' => 'Jawa Timur Televisi - Saluran televisi regional pertama di Indonesia dengan bahasa daerah yang khas dan menghibur.',
             ],
             [
                 'id' => 'tv9',
@@ -262,18 +241,6 @@ class LiveTvService
                 'badge' => 'HD',
                 'is_live' => true,
                 'description' => 'Siaran berita independen Jerman untuk pemirsa global dengan liputan mendalam dan wawasan dunia.',
-            ],
-
-            // ==================== OLAHRAGA ====================
-            [
-                'id' => 'redbull-tv',
-                'name' => 'Red Bull TV FHD',
-                'category' => 'olahraga',
-                'stream_url' => 'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8',
-                'logo' => '/images/tv-logos/redbull-tv.svg',
-                'badge' => 'FHD',
-                'is_live' => true,
-                'description' => 'Aksi olahraga ekstrem global, balap motor, festival musik, dan dokumenter petualangan spektakuler.',
             ],
         ];
 
