@@ -239,6 +239,9 @@ export default function Watch({
         const handleActivity = () => resetHideTimer();
         window.addEventListener('mousemove', handleActivity);
         window.addEventListener('touchstart', handleActivity, { passive: true });
+        // Papan tik juga dihitung: tanpa ini header menciut saat pemirsa
+        // sedang berpindah tombol dengan Tab.
+        window.addEventListener('keydown', handleActivity);
 
         const initialTimer = setTimeout(() => {
             if (!isEpisodeDrawerOpen) {
@@ -249,6 +252,7 @@ export default function Watch({
         return () => {
             window.removeEventListener('mousemove', handleActivity);
             window.removeEventListener('touchstart', handleActivity);
+            window.removeEventListener('keydown', handleActivity);
             clearTimeout(initialTimer);
             if (hideTimeoutRef.current) {
                 clearTimeout(hideTimeoutRef.current);
@@ -508,6 +512,14 @@ export default function Watch({
         ? remote.mode === 'menu'
         : showUi || isEpisodeDrawerOpen;
 
+    // Header mengambang hanya satu. Saat tidak dipakai ia menciut menjadi
+    // tombol Kembali dan Menu, bukan disembunyikan lalu ditimpa lapis tombol
+    // kedua. Dulu header yang "tersembunyi" hanya dibuat transparan: tombolnya
+    // tetap menerima klik dan menumpuk di atas tombol pengganti.
+    // Di TV tidak ada keadaan ringkas: menu menyingkir penuh saat kendali
+    // diserahkan ke pemutar.
+    const isHeaderCompact = !isTv && !isHeaderVisible;
+
     const title =
         propTitle ??
         details?.title ??
@@ -618,11 +630,11 @@ export default function Watch({
             {/* HEADER MENGAMBANG (Sinematik & Otomatis Sembunyi untuk Mode Lanskap & Desktop) */}
             <header
                 className={cn(
-                    'pointer-events-none fixed inset-x-0 top-0 z-45 flex-col bg-linear-to-b from-black/95 via-black/80 to-transparent px-4 pt-3 pb-6 transition-all duration-300 md:px-8',
+                    'pointer-events-none fixed inset-x-0 top-0 z-45 flex-col px-4 pt-3 transition-opacity duration-300 md:px-8',
                     'hidden md:flex mobile-landscape-visible',
-                    isHeaderVisible
-                        ? 'opacity-100 translate-y-0'
-                        : 'opacity-0 -translate-y-4 pointer-events-none',
+                    !isHeaderCompact &&
+                        'bg-linear-to-b from-black/95 via-black/80 to-transparent pb-6',
+                    isTv && !isHeaderVisible && 'opacity-0',
                 )}
                 // Di TV, saat kendali di pemutar, isi menu tidak boleh dituju
                 // remote maupun ikut terketuk kursor. Di desktop tidak dipakai:
@@ -642,6 +654,7 @@ export default function Watch({
                             <ArrowLeft className="h-5 w-5 md:h-6 md:w-6" aria-hidden="true" />
                         </button>
 
+                        {!isHeaderCompact && (
                         <div className="flex min-w-0 flex-col">
                             <div className="flex items-center gap-2">
                                 <BrandMark symbolOnly />
@@ -657,9 +670,25 @@ export default function Watch({
                                 </p>
                             )}
                         </div>
+                        )}
                     </div>
 
-                    {/* Sisi Kanan: Kontrol Putar Layar, Episode & Fullscreen */}
+                    {/* Sisi Kanan. Ringkas: satu tombol Menu yang membuka
+                        header lagi. Sentuhan di dalam iframe tidak sampai ke
+                        halaman ini, jadi tombol ini satu-satunya jalan
+                        membuka menu di layar sentuh. */}
+                    {isHeaderCompact ? (
+                        <button
+                            type="button"
+                            onClick={resetHideTimer}
+                            aria-label="Tampilkan menu pemutar"
+                            aria-expanded={false}
+                            className="pointer-events-auto cinema-focus flex h-10 pointer-coarse:h-11 shrink-0 items-center gap-1.5 rounded-full bg-black/70 px-3.5 text-xs font-semibold text-white border border-white/15 backdrop-blur-md transition hover:bg-white/20 active:scale-95"
+                        >
+                            <Server className="h-4 w-4 text-[#E50914]" aria-hidden="true" />
+                            <span>Menu</span>
+                        </button>
+                    ) : (
                     <div className="flex shrink-0 items-center gap-2">
                         {/* Tombol utama di TV: menyerahkan remote ke pemutar
                             agar tombol Putar, CC, dan pengaturan di dalam
@@ -734,9 +763,11 @@ export default function Watch({
                             )}
                         </button>
                     </div>
+                    )}
                 </div>
 
                 {/* Baris 2: Pemilihan Server */}
+                {!isHeaderCompact && (
                 <div
                     data-tv-row
                     className="pointer-events-auto no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto border-t border-white/10 py-2"
@@ -773,6 +804,7 @@ export default function Watch({
                         Takarir (CC) diaktifkan lewat tombol CC di pemutar
                     </span>
                 </div>
+                )}
 
                 {isTv && remote.status && (
                     <p
@@ -806,68 +838,6 @@ export default function Watch({
                     // Pemutar dikendalikan lewat kursor native.
                     tabIndex={isTv ? -1 : undefined}
                 />
-
-                {/* Area Sentuh Cepat Bagian Atas untuk Memunculkan Header Lengkap saat Tersembunyi */}
-                {!isTv && !showUi && !isEpisodeDrawerOpen && (
-                    <div
-                        onClick={() => resetHideTimer()}
-                        onTouchStart={() => resetHideTimer()}
-                        className="pointer-events-auto fixed inset-x-0 top-0 h-16 z-35 cursor-pointer"
-                        aria-hidden="true"
-                    />
-                )}
-
-                {/* Tombol Aksi Cepat Mengambang (Selalu Muncul Elegan saat Header Tersembunyi) */}
-                <div
-                    className={cn(
-                        // Di TV menu atas yang menggantikan tombol-tombol ini,
-                        // dan saat kursor aktif tombol ini hanya akan ikut
-                        // terketuk di atas kontrol pemutar.
-                        // tv:hidden! harus !important: layar TV 960x540 juga cocok
-                        // dengan kueri lanskap pendek, dan mobile-landscape-visible
-                        // sendiri memakai !important.
-                        'pointer-events-auto fixed top-3.5 inset-x-3.5 z-40 hidden items-center justify-between transition-all duration-300 md:flex mobile-landscape-visible tv:hidden!',
-                        showUi || isEpisodeDrawerOpen
-                            ? 'opacity-0 pointer-events-none -translate-y-2'
-                            : 'opacity-85 hover:opacity-100 translate-y-0',
-                    )}
-                >
-                    {/* Kiri: Tombol Kembali Mengambang */}
-                    <button
-                        type="button"
-                        onClick={handleBack}
-                        aria-label="Kembali"
-                        title="Kembali"
-                        className="cinema-focus flex h-10 w-10 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-full bg-black/80 text-white border border-white/20 shadow-xl backdrop-blur-md transition hover:bg-black hover:scale-105 active:scale-95"
-                    >
-                        <ArrowLeft className="h-5 w-5" aria-hidden="true" />
-                    </button>
-
-                    {/* Kanan: Tombol Putar Layar & Tombol Menu Kontrol */}
-                    <div className="flex items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={toggleRotation}
-                            aria-label={isLandscape ? 'Mode Potret' : 'Putar Layar'}
-                            title={isLandscape ? 'Kembali ke Potret' : 'Putar Layar (Lanskap)'}
-                            className="cinema-focus flex h-10 pointer-coarse:h-11 items-center gap-1.5 rounded-full bg-black/80 px-3.5 text-xs font-semibold text-white border border-white/20 shadow-xl backdrop-blur-md transition hover:bg-black hover:scale-105 active:scale-95"
-                        >
-                            <RotateCw className="h-4 w-4 text-zinc-200" />
-                            <span className="text-xs">{isLandscape ? 'Potret' : 'Putar'}</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => resetHideTimer()}
-                            aria-label="Tampilkan Pilihan Server & Episode"
-                            title="Menu Server & Kontrol"
-                            className="cinema-focus flex h-10 pointer-coarse:h-11 items-center gap-1.5 rounded-full bg-black/80 px-3.5 text-xs font-semibold text-white border border-white/20 shadow-xl backdrop-blur-md transition hover:bg-black hover:scale-105 active:scale-95"
-                        >
-                            <Server className="h-4 w-4 text-[#E50914]" />
-                            <span className="text-xs">Server</span>
-                        </button>
-                    </div>
-                </div>
             </div>
 
             {/* AREA KONTEN KHUSUS MOBILE DI BAWAH PEMUTAR (Mode Potret di HP) */}
