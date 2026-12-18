@@ -439,8 +439,8 @@ iframe {
 
 /* Selection color */
 ::selection {
-    background: rgba(229, 9, 20, 0.8);
-    color: white;
+    background: #e8a33d;
+    color: #1a1305;
 }
 /*
  |-----------------------------------------------------------------------------
@@ -470,9 +470,10 @@ iframe {
         --cinema-accent: #e8a33d;
         --cinema-accent-ink: #1a1305;
 
-        /* Cincin fokus. Kontrasnya di atas --cinema-base sekitar 4:1, di atas
-           ambang 3:1 untuk indikator fokus. */
-        --cinema-focus: #e50914;
+        /* Cincin fokus putih: kontras tertinggi di atas latar gelap dan di
+           atas poster warna apa pun. Aksen amber disimpan untuk aksi utama,
+           supaya "sedang difokus" dan "tombol utama" tidak tertukar. */
+        --cinema-focus: #ffffff;
 
         /* Radius bertingkat, bukan pil untuk semuanya: kartu tetap tegas,
            panel sedikit lunak, hanya lencana yang benar-benar bulat. */
@@ -513,9 +514,12 @@ iframe {
     a.cinema-focus:focus-visible {
         outline: 3px solid var(--cinema-focus);
         outline-offset: 3px;
-        box-shadow: 0 0 18px rgba(229, 9, 20, 0.7);
+        box-shadow: 0 0 0 6px rgba(0, 0, 0, 0.55);
         transform: scale(1.03);
-        transition: transform 0.15s ease, outline 0.15s ease, box-shadow 0.15s ease;
+        transition:
+            transform 0.15s ease,
+            outline 0.15s ease,
+            box-shadow 0.15s ease;
         z-index: 20;
     }
 }
@@ -542,6 +546,23 @@ iframe {
     .tv-mode .cinema-focus:focus-visible {
         outline-width: 4px;
         transform: scale(1.06);
+    }
+
+    /* Halaman dengan rel navigasi kiri (lihat Navbar): isi digeser selebar
+       rel, dan tidak ada lagi bilah atas yang perlu dihindari gulir. */
+    html.tv-mode.layar-nav body {
+        padding-left: 5rem;
+    }
+
+    html.tv-mode.layar-nav {
+        scroll-padding-top: 32px;
+    }
+
+    /* Bilah tab bawah di HP dan tablet menutupi ujung halaman. */
+    @media (max-width: 1023.98px) {
+        html.layar-nav:not(.tv-mode) body {
+            padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+        }
     }
 
     /* Rel horizontal: kartu yang difokus tidak menempel ke tepi layar. */
@@ -574,4 +595,3 @@ iframe {
         display: flex !important;
     }
 }
-

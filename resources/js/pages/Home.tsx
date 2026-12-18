@@ -1,9 +1,9 @@
 import { Head, router } from '@inertiajs/react';
 import { useCallback, useEffect, useState } from 'react';
 
-import BrandFilterBar from '@/components/netflix/BrandFilterBar';
 import ContinueWatchingRow from '@/components/netflix/ContinueWatchingRow';
 import Footer from '@/components/netflix/Footer';
+import GenreChips from '@/components/netflix/GenreChips';
 import Hero from '@/components/netflix/Hero';
 import MovieCard from '@/components/netflix/MovieCard';
 import MovieHoverPortal from '@/components/netflix/MovieHoverPortal';
@@ -122,7 +122,7 @@ export default function Home(props: HomeProps) {
         props.disneyCollection.results.length > 0
             ? [
                   {
-                      title: 'Koleksi Populer Disney & Pixar',
+                      title: 'Koleksi keluarga',
                       movies: props.disneyCollection.results,
                   },
               ]
@@ -164,12 +164,8 @@ export default function Home(props: HomeProps) {
                             />
                         )}
 
-                        {/* Di TV panel pembuka memakai jarak bawah yang lebih
-                            pendek (pb-12), jadi tumpangannya dikurangi agar
-                            bilah studio tidak menimpa tombol Putar. */}
-                        <div className="relative z-10 space-y-10 pt-10 pb-16 md:-mt-20 md:pt-0 tv:-mt-6">
-                            {/* Bilah Filter Studio / Platform Streaming */}
-                            <BrandFilterBar activeProvider={props.provider} />
+                        <div className="relative z-10 space-y-8 pt-6 pb-16 md:-mt-14 md:space-y-10 md:pt-0 tv:-mt-4">
+                            <GenreChips />
 
                             {/* Baris Lanjutkan Menonton */}
                             <ContinueWatchingRow />
@@ -263,7 +259,6 @@ function MyListView({
                                 movie={movie}
                                 onSelect={onSelect}
                                 size="poster"
-                                showTitleBelow
                                 isSearchCard
                             />
                         </li>

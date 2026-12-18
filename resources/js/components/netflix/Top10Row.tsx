@@ -61,7 +61,7 @@ export default function Top10Row({ title, movies, onSelect }: Top10RowProps) {
             {/* Tautan "Explore All" dibuang: tidak pernah menuju ke mana pun,
                 dan di TV menjadi persinggahan fokus yang tidak berbuat apa-apa. */}
             <div className="flex items-center gap-2 px-4 md:px-12 lg:px-16">
-                <h2 className="text-base font-bold text-[#e5e5e5] md:text-xl lg:text-2xl">
+                <h2 className="text-lg font-semibold tracking-tight text-[var(--cinema-ink)] md:text-xl tv:text-2xl">
                     {title}
                 </h2>
             </div>
@@ -104,23 +104,23 @@ export default function Top10Row({ title, movies, onSelect }: Top10RowProps) {
                                 type="button"
                                 aria-label={`Peringkat ${index + 1}: ${title ?? 'Tanpa judul'}`}
                                 data-tv-id={`${movie.media_type ?? 'movie'}-${movie.id}`}
-                                className="cinema-focus group/card relative flex flex-none cursor-pointer items-end text-left"
+                                className="cinema-focus group/card relative mr-4 flex flex-none cursor-pointer items-end rounded-[var(--cinema-radius-panel)] text-left"
                                 onClick={() => onSelect?.(movie)}
                             >
                                 {/* Large Number */}
                                 <span
-                                    className="text-[120px] leading-none font-black text-transparent select-none md:text-[160px] lg:text-[200px]"
+                                    aria-hidden="true"
+                                    className="text-[110px] leading-[0.8] font-bold tracking-tighter text-transparent select-none md:text-[150px] lg:text-[180px]"
                                     style={{
-                                        WebkitTextStroke: '3px #595959',
-                                        fontFamily: 'Arial Black, sans-serif',
-                                        letterSpacing: '-0.1em',
+                                        WebkitTextStroke:
+                                            '2px var(--cinema-accent)',
                                     }}
                                 >
                                     {index + 1}
                                 </span>
 
                                 {/* Poster Card */}
-                                <div className="relative mb-0 -ml-8 w-[100px] overflow-hidden rounded transition-transform duration-300 group-hover/card:scale-105 md:-ml-12 md:w-[130px] lg:w-[150px]">
+                                <div className="relative mb-0 -ml-5 w-[100px] overflow-hidden rounded-[var(--cinema-radius-panel)] transition duration-300 group-hover/card:brightness-110 md:-ml-8 md:w-[130px] lg:w-[150px]">
                                     <img
                                         src={imageUrl}
                                         alt=""
@@ -128,18 +128,11 @@ export default function Top10Row({ title, movies, onSelect }: Top10RowProps) {
                                         loading="lazy"
                                     />
 
-                                    {/* Netflix Badge */}
-                                    <div className="absolute top-1 left-1">
-                                        <span className="text-sm font-black text-red-600">
-                                            N
-                                        </span>
-                                    </div>
-
                                     {/* Badge. Di TV minimal 12px agar
                                         terbaca dari sofa. */}
                                     {isNew && (
                                         <div className="absolute bottom-2 left-1/2 -translate-x-1/2">
-                                            <span className="rounded bg-red-600 px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-white tv:text-xs">
+                                            <span className="rounded bg-[var(--cinema-accent)] px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[var(--cinema-accent-ink)] tv:text-xs">
                                                 Baru ditambahkan
                                             </span>
                                         </div>

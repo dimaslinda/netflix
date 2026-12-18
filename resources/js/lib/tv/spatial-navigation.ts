@@ -27,6 +27,9 @@ import { isTvMode } from './tv-mode';
  * - `data-tv-fixed`: bilah tetap di atas layar. Atas/bawah hanya menujunya
  *   bila tidak ada tujuan lain, karena bilah itu menimpa isi yang digulir
  *   di bawahnya dan secara geometris selalu tampak "paling dekat".
+ * - `data-tv-rail`: rel navigasi tetap di kiri layar. Kiri dari ujung isi
+ *   masuk ke rel (ke menu halaman aktif), Kanan dari rel kembali ke tempat
+ *   terakhir di isi. Atas/bawah dari isi tidak pernah menuju rel.
  */
 export type TvDirection = 'up' | 'down' | 'left' | 'right';
 
@@ -386,8 +389,13 @@ function isInHorizontalRail(element: HTMLElement): boolean {
     return false;
 }
 
+function isInRail(element: Element): boolean {
+    return element.closest('[data-tv-rail]') !== null;
+}
+
+/** Bilah atas atau rel kiri: navigasi tetap yang bukan bagian isi halaman. */
 function isInFixedBar(element: Element): boolean {
-    return element.closest('[data-tv-fixed]') !== null;
+    return element.closest('[data-tv-fixed], [data-tv-rail]') !== null;
 }
 
 /** Terlihat utuh di jendela, bukan hanya tersisa beberapa piksel. */
@@ -452,7 +460,14 @@ function findGeometric(
     candidates: HTMLElement[],
     scope: HTMLElement | Document,
 ): HTMLElement | null {
+    if (isInRail(from)) {
+        return findFromRail(from, direction, candidates);
+    }
+
     const fromFixedBar = isInFixedBar(from);
+    // Rel kiri tidak pernah menjadi tujuan perhitungan jarak; ia hanya
+    // dimasuki lewat Kiri di ujung isi (lihat akhir fungsi ini).
+    candidates = candidates.filter((candidate) => !isInRail(candidate));
     const contentOnly = fromFixedBar
         ? candidates
         : candidates.filter((candidate) => !isInFixedBar(candidate));
@@ -510,6 +525,14 @@ function findGeometric(
         return sameRow;
     }
 
+    if (direction === 'left') {
+        const rail = railEntry(scope);
+
+        if (rail) {
+            return rail;
+        }
+    }
+
     // Tata letak berkolom (daftar kanal di samping pemutar) butuh kiri/kanan
     // yang boleh pindah baris. Dibatasi ke elemen yang tampak di layar, tidak
     // ke bilah atas, dan tidak dari dalam rel: di ujung baris film, remote
@@ -519,6 +542,45 @@ function findGeometric(
     }
 
     return findBest(from, direction, contentOnly.filter(isInViewport), false);
+}
+
+/** Menu rel yang dituju saat masuk dari isi: halaman aktif, atau yang pertama. */
+function railEntry(scope: HTMLElement | Document): HTMLElement | null {
+    const items = getFocusableElements(scope).filter(isInRail);
+
+    return items.find(isSelected) ?? items[0] ?? null;
+}
+
+function findFromRail(
+    from: HTMLElement,
+    direction: TvDirection,
+    candidates: HTMLElement[],
+): HTMLElement | null {
+    if (direction === 'left') {
+        return null;
+    }
+
+    if (direction === 'up' || direction === 'down') {
+        return findBest(from, direction, candidates.filter(isInRail), false);
+    }
+
+    const content = candidates.filter((candidate) => !isInFixedBar(candidate));
+
+    if (
+        lastContentFocus &&
+        isUsable(lastContentFocus) &&
+        content.includes(lastContentFocus)
+    ) {
+        return lastContentFocus;
+    }
+
+    return (
+        content.find(
+            (candidate) =>
+                candidate.hasAttribute('data-tv-autofocus') &&
+                isUsable(candidate),
+        ) ?? findBest(from, direction, content.filter(isInViewport), false)
+    );
 }
 
 /** Berada lebih dari setengah layar di luar jendela. */
@@ -621,7 +683,11 @@ function scrollableAncestor(element: Element): Element {
  * pertama yang terlihat. Mengembalikan false bila lingkupnya kosong.
  */
 export function focusInitial(scope: HTMLElement | Document = activeScope()) {
-    const candidates = getFocusableElements(scope);
+    const all = getFocusableElements(scope);
+    // Fokus awal jatuh di isi halaman. Rel kiri hanya dipakai bila halaman
+    // itu memang tidak punya tujuan lain.
+    const content = all.filter((element) => !isInRail(element));
+    const candidates = content.length > 0 ? content : all;
     const isAutofocus = (element: HTMLElement) =>
         element.hasAttribute('data-tv-autofocus');
 

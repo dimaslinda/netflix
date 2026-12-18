@@ -102,10 +102,10 @@ export default function ContinueWatchingRow({
     return (
         <section className={cn('relative space-y-2', className)}>
             <div className="flex items-center justify-between px-4 md:px-12 lg:px-16">
-                <h2 className="text-sm font-bold tracking-wider text-white uppercase md:text-base lg:text-lg">
+                <h2 className="text-lg font-semibold tracking-tight text-[var(--cinema-ink)] md:text-xl tv:text-2xl">
                     Lanjutkan Menonton
                 </h2>
-                <span className="text-xs text-zinc-400">
+                <span className="text-xs text-[var(--cinema-ink-faint)] tv:text-sm">
                     {items.length} judul tersimpan
                 </span>
             </div>
@@ -175,10 +175,7 @@ function ContinueWatchingCard({
         ? `https://image.tmdb.org/t/p/w500${imagePath}`
         : null;
 
-    const progressPercent = Math.min(
-        100,
-        Math.max(15, item.progress ?? 35),
-    );
+    const progressPercent = Math.min(100, Math.max(15, item.progress ?? 35));
 
     return (
         <div
@@ -201,7 +198,7 @@ function ContinueWatchingCard({
             // Penanda untuk memulihkan fokus remote sesudah kembali dari
             // pemutar. Lihat lib/tv/return-focus.ts.
             data-tv-id={`${item.type}-${item.id}`}
-            className="cinema-focus group/card relative h-36 w-60 shrink-0 cursor-pointer overflow-hidden rounded-md bg-zinc-900 transition-all duration-300 hover:z-20 hover:scale-105 md:h-44 md:w-72"
+            className="cinema-focus group/card relative h-36 w-60 shrink-0 cursor-pointer overflow-hidden rounded-[var(--cinema-radius-panel)] bg-[var(--cinema-raised)] transition-all duration-300 hover:z-20 hover:brightness-110 md:h-44 md:w-72"
         >
             {imageUrl && !imgFailed ? (
                 <img
@@ -227,7 +224,7 @@ function ContinueWatchingCard({
 
             {/* Tombol Putar di Tengah saat Hover */}
             <div className="absolute inset-0 flex items-center justify-center opacity-0 transition group-hover/card:opacity-100 group-focus-visible/card:opacity-100">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-black shadow-lg transition hover:scale-110">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--cinema-accent)] text-[var(--cinema-accent-ink)] shadow-lg">
                     <Play
                         className="h-6 w-6 fill-current pl-0.5"
                         aria-hidden="true"
@@ -268,10 +265,10 @@ function ContinueWatchingCard({
                 </div>
             </div>
 
-            {/* Bilah Progres Durasi Netflix */}
-            <div className="absolute bottom-0 left-0 h-1.5 w-full bg-zinc-800">
+            {/* Bilah progres tontonan */}
+            <div className="absolute bottom-0 left-0 h-1 w-full bg-white/20">
                 <div
-                    className="h-full bg-[#E50914] transition-all"
+                    className="h-full bg-[var(--cinema-accent)] transition-all"
                     style={{ width: `${progressPercent}%` }}
                 />
             </div>

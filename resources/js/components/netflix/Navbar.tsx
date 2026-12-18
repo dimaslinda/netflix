@@ -1,11 +1,18 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
+    Baby,
     Bookmark,
     ChevronDown,
+    Clapperboard,
     Clock,
+    Film,
+    Home,
     LogOut,
+    type LucideIcon,
     Menu,
+    Radio,
     Search,
+    Tv,
     User as UserIcon,
     X,
 } from 'lucide-react';
@@ -13,6 +20,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { useBackHandler } from '@/hooks/use-back-handler';
 import { useFocusScope } from '@/hooks/use-focus-scope';
+import { useTvMode } from '@/hooks/use-tv-mode';
 import { cn } from '@/lib/utils';
 
 import BrandMark from './BrandMark';
@@ -28,16 +36,22 @@ interface NavbarProps {
  * routes/web.php. Menu yang belum punya halaman tidak dipasang, karena tautan
  * buntu lebih merusak kepercayaan daripada menu yang pendek.
  */
-const PRIMARY_LINKS = [
-    { label: 'Beranda', href: '/' },
-    { label: 'Disney+', href: '/browse/disney' },
-    { label: 'Film', href: '/browse/trending' },
-    { label: 'Serial', href: '/browse/popular-tv' },
-    { label: 'Anak-anak', href: '/browse/kids' },
-    { label: 'Live TV', href: '/live-tv', isLive: true },
-    { label: 'Baru Tayang', href: '/browse/now-playing' },
-    { label: 'Daftar Saya', href: '/account?tab=bookmarks' },
-] as const;
+const PRIMARY_LINKS: readonly NavLink[] = [
+    { label: 'Beranda', href: '/', icon: Home },
+    { label: 'Film', href: '/browse/trending', icon: Film },
+    { label: 'Serial', href: '/browse/popular-tv', icon: Tv },
+    { label: 'Anak-anak', href: '/browse/kids', icon: Baby },
+    { label: 'Live TV', href: '/live-tv', icon: Radio, isLive: true },
+    { label: 'Baru Tayang', href: '/browse/now-playing', icon: Clapperboard },
+    { label: 'Daftar Saya', href: '/account?tab=bookmarks', icon: Bookmark },
+];
+
+interface NavLink {
+    label: string;
+    href: string;
+    icon: LucideIcon;
+    isLive?: boolean;
+}
 
 const GENRE_LINKS = [
     { label: 'Laga', href: '/browse/action' },
@@ -59,6 +73,7 @@ interface AuthUser {
 export default function Navbar({ activePath }: NavbarProps) {
     const { auth } = usePage<{ auth?: { user?: AuthUser | null } }>().props;
     const user = auth?.user;
+    const isTv = useTvMode();
 
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -123,10 +138,32 @@ export default function Navbar({ activePath }: NavbarProps) {
         };
     }, [isMenuOpen]);
 
-    const resolvedActivePath =
+    // Penanda di <html>: CSS memberi ruang untuk rel kiri (TV) atau bilah tab
+    // bawah (HP) hanya di halaman yang benar-benar memasang navigasi ini.
+    useEffect(() => {
+        document.documentElement.classList.add('layar-nav');
+
+        return () => document.documentElement.classList.remove('layar-nav');
+    }, []);
+
+    const fallbackPath =
         activePath ??
         (typeof window !== 'undefined' ? window.location.pathname : '/');
+    // "Daftar Saya" dan "Akun" sama-sama di /account dan dibedakan lewat
+    // kueri, jadi alamat lengkap dicocokkan lebih dulu.
+    const fullPath =
+        typeof window !== 'undefined'
+            ? window.location.pathname + window.location.search
+            : fallbackPath;
+    const resolvedActivePath = [
+        ...PRIMARY_LINKS,
+        ...GENRE_LINKS,
+        { href: '/account' },
+    ].some((link) => link.href === fullPath)
+        ? fullPath
+        : fallbackPath;
     const isOnSearch = resolvedActivePath === '/search';
+    const accountHref = user ? '/account' : '/login';
 
     const handleLogout = () => {
         router.post('/logout');
@@ -144,12 +181,20 @@ export default function Navbar({ activePath }: NavbarProps) {
         router.visit('/search');
     };
 
+    if (isTv) {
+        return (
+            <TvRail
+                activePath={resolvedActivePath}
+                accountHref={accountHref}
+                accountLabel={user ? 'Akun' : 'Masuk'}
+                onSearch={handleSearchClick}
+            />
+        );
+    }
+
     return (
         <>
-            {/* data-tv-fixed: bilah ini menempel di atas layar, jadi navigasi
-                remote baru menujunya bila atas/bawah tidak punya tujuan lain. */}
             <header
-                data-tv-fixed
                 className={cn(
                     'fixed top-0 z-50 flex h-16 w-full items-center transition-colors duration-300',
                     isScrolled
@@ -161,13 +206,15 @@ export default function Navbar({ activePath }: NavbarProps) {
                     aria-label="Navigasi Utama"
                     className="flex w-full items-center px-4 md:px-12 lg:px-16"
                 >
-                    <BrandMark />
+                    <Link
+                        href="/"
+                        aria-label="LAYAR, ke beranda"
+                        className="cinema-focus rounded-sm"
+                    >
+                        <BrandMark />
+                    </Link>
 
-                    {/* Navigasi Desktop. Di TV (lebar sekitar 960px) daftar ini
-                        tetap tampil dengan jarak lebih rapat, supaya Film,
-                        Serial, dan Live TV tidak perlu dicapai lewat laci menu
-                        yang butuh banyak tekanan tombol. */}
-                    <ul className="ml-8 hidden items-center gap-5 lg:flex tv:ml-5 tv:flex tv:gap-3">
+                    <ul className="ml-10 hidden items-center gap-6 lg:flex">
                         {PRIMARY_LINKS.map((link) => (
                             <li key={link.href}>
                                 <Link
@@ -178,18 +225,13 @@ export default function Navbar({ activePath }: NavbarProps) {
                                             : undefined
                                     }
                                     className={cn(
-                                        'cinema-focus flex items-center rounded-sm text-sm transition tv:py-2',
+                                        'cinema-focus relative flex h-16 items-center rounded-sm text-sm transition',
                                         resolvedActivePath === link.href
-                                            ? 'text-[var(--cinema-ink)] font-bold'
+                                            ? 'font-semibold text-[var(--cinema-ink)] after:absolute after:inset-x-0 after:bottom-3.5 after:h-0.5 after:rounded-full after:bg-[var(--cinema-accent)]'
                                             : 'text-[var(--cinema-ink-soft)] hover:text-[var(--cinema-ink)]',
                                     )}
                                 >
-                                    {'isLive' in link && link.isLive && (
-                                        <span className="mr-1.5 flex h-2 w-2 relative">
-                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                                            <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600" />
-                                        </span>
-                                    )}
+                                    {link.isLive && <LiveDot />}
                                     {link.label}
                                 </Link>
                             </li>
@@ -209,7 +251,10 @@ export default function Navbar({ activePath }: NavbarProps) {
 
                         {/* Bagian Akun / Autentikasi Pengguna */}
                         {user ? (
-                            <div className="relative" ref={profileRef}>
+                            <div
+                                className="relative hidden lg:block"
+                                ref={profileRef}
+                            >
                                 <button
                                     type="button"
                                     onClick={() =>
@@ -235,7 +280,7 @@ export default function Navbar({ activePath }: NavbarProps) {
                                 {isProfileOpen && (
                                     <div
                                         ref={profileMenuRef}
-                                        className="absolute right-0 mt-2 w-56 rounded-lg border border-white/10 bg-zinc-950/95 p-1.5 shadow-2xl backdrop-blur-md"
+                                        className="absolute right-0 mt-2 w-56 rounded-[var(--cinema-radius-panel)] border border-[var(--cinema-line)] bg-[var(--cinema-overlay)] p-1.5 shadow-2xl"
                                     >
                                         <div className="flex items-center gap-2.5 border-b border-white/10 px-3 py-2.5">
                                             <NetflixAvatar
@@ -303,7 +348,7 @@ export default function Navbar({ activePath }: NavbarProps) {
                         ) : (
                             <Link
                                 href="/login"
-                                className="cinema-focus flex min-h-10 items-center rounded bg-[#E50914] px-4 text-sm font-bold text-white transition hover:bg-[#b80710] pointer-coarse:min-h-11"
+                                className="cinema-focus hidden min-h-10 items-center rounded-md bg-[var(--cinema-accent)] px-4 text-sm font-bold text-[var(--cinema-accent-ink)] transition hover:brightness-110 lg:flex"
                             >
                                 Masuk
                             </Link>
@@ -321,6 +366,42 @@ export default function Navbar({ activePath }: NavbarProps) {
                     </div>
                 </nav>
             </header>
+
+            {/* Bilah tab bawah untuk HP dan tablet: empat tujuan tersering
+                dalam jangkauan jempol. Sisanya ada di laci menu. */}
+            <nav
+                aria-label="Navigasi cepat"
+                className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--cinema-line)] bg-[var(--cinema-raised)] pb-[env(safe-area-inset-bottom)] lg:hidden"
+            >
+                <ul className="grid h-16 grid-cols-4">
+                    <TabItem
+                        label="Beranda"
+                        icon={Home}
+                        href="/"
+                        isActive={resolvedActivePath === '/'}
+                    />
+                    <TabItem
+                        label="Cari"
+                        icon={Search}
+                        href="/search"
+                        isActive={isOnSearch}
+                    />
+                    <TabItem
+                        label="Daftar Saya"
+                        icon={Bookmark}
+                        href="/account?tab=bookmarks"
+                        isActive={
+                            resolvedActivePath === '/account?tab=bookmarks'
+                        }
+                    />
+                    <TabItem
+                        label={user ? 'Akun' : 'Masuk'}
+                        icon={UserIcon}
+                        href={accountHref}
+                        isActive={resolvedActivePath === '/account'}
+                    />
+                </ul>
+            </nav>
 
             {/* Panel Samping Menu Mobile */}
             {isMenuOpen && (
@@ -374,7 +455,7 @@ export default function Navbar({ activePath }: NavbarProps) {
                                             avatarId={user.avatar}
                                             size="md"
                                         />
-                                        <div className="min-w-0 flex-1 flex flex-col">
+                                        <div className="flex min-w-0 flex-1 flex-col">
                                             <span className="truncate text-sm font-bold text-white">
                                                 {user.name}
                                             </span>
@@ -423,7 +504,7 @@ export default function Navbar({ activePath }: NavbarProps) {
                                 <Link
                                     href="/login"
                                     onClick={() => setIsMenuOpen(false)}
-                                    className="cinema-focus flex min-h-11 items-center justify-center rounded bg-[#E50914] text-sm font-bold text-white transition hover:bg-[#b80710]"
+                                    className="cinema-focus flex min-h-11 items-center justify-center rounded-md bg-[var(--cinema-accent)] text-sm font-bold text-[var(--cinema-accent-ink)] transition hover:brightness-110"
                                 >
                                     Masuk ke Akun
                                 </Link>
@@ -468,17 +549,137 @@ function MenuSection({
                             }
                             className="cinema-focus flex min-h-11 items-center rounded px-3 text-[15px] font-medium text-[var(--cinema-ink-soft)] transition hover:bg-white/5 hover:text-[var(--cinema-ink)] aria-[current=page]:text-[var(--cinema-ink)]"
                         >
-                            {link.isLive && (
-                                <span className="mr-2 flex h-2 w-2 relative">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600" />
-                                </span>
-                            )}
+                            {link.isLive && <LiveDot />}
                             {link.label}
                         </Link>
                     </li>
                 ))}
             </ul>
         </section>
+    );
+}
+
+/** Titik merah "siaran langsung". Diam, tanpa denyut: satu-satunya merah di
+ *  antarmuka, dan hanya berarti satu hal. */
+function LiveDot() {
+    return (
+        <span
+            aria-hidden="true"
+            className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-red-500"
+        />
+    );
+}
+
+function TabItem({
+    label,
+    icon: Icon,
+    href,
+    isActive,
+}: {
+    label: string;
+    icon: LucideIcon;
+    href: string;
+    isActive: boolean;
+}) {
+    return (
+        <li>
+            <Link
+                href={href}
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                    'cinema-focus flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition',
+                    isActive
+                        ? 'text-[var(--cinema-accent)]'
+                        : 'text-[var(--cinema-ink-soft)]',
+                )}
+            >
+                <Icon className="h-5 w-5" aria-hidden="true" />
+                {label}
+            </Link>
+        </li>
+    );
+}
+
+/**
+ * Navigasi untuk TV: rel ikon tetap di kiri layar.
+ *
+ * Bilah atas memaksa remote naik melewati seluruh halaman untuk pindah menu.
+ * Rel kiri selalu satu tekan Kiri dari ujung baris mana pun, dan Kanan
+ * mengembalikan fokus ke kartu terakhir. Aturannya ada di
+ * lib/tv/spatial-navigation.ts (data-tv-rail).
+ *
+ * Label hanya muncul di samping ikon yang sedang difokus, supaya rel tetap
+ * sempit dan isi halaman tidak kehilangan lebar.
+ */
+function TvRail({
+    activePath,
+    accountHref,
+    accountLabel,
+    onSearch,
+}: {
+    activePath: string;
+    accountHref: string;
+    accountLabel: string;
+    onSearch: () => void;
+}) {
+    const itemClass =
+        'cinema-focus group/rail relative flex h-11 w-11 items-center justify-center rounded-xl text-[var(--cinema-ink-soft)] transition-colors focus-visible:bg-[var(--cinema-ink)] focus-visible:text-[var(--cinema-base)] aria-[current=page]:text-[var(--cinema-accent)] aria-[current=page]:focus-visible:text-[var(--cinema-base)]';
+
+    const label = (text: string) => (
+        <span className="pointer-events-none absolute left-full z-10 ml-4 hidden rounded-md bg-[var(--cinema-ink)] px-3 py-1.5 text-base font-semibold whitespace-nowrap text-[var(--cinema-base)] group-focus-visible/rail:block">
+            {text}
+        </span>
+    );
+
+    return (
+        <nav
+            data-tv-rail
+            aria-label="Navigasi Utama"
+            className="fixed inset-y-0 left-0 z-50 flex w-20 flex-col items-center border-r border-[var(--cinema-line)] bg-[var(--cinema-raised)] py-5"
+        >
+            <BrandMark symbolOnly />
+
+            <ul className="mt-5 flex flex-1 flex-col items-center gap-1.5">
+                <li>
+                    <button
+                        type="button"
+                        onClick={onSearch}
+                        aria-label="Cari judul"
+                        aria-current={
+                            activePath === '/search' ? 'page' : undefined
+                        }
+                        className={itemClass}
+                    >
+                        <Search className="h-5 w-5" aria-hidden="true" />
+                        {label('Cari')}
+                    </button>
+                </li>
+                {PRIMARY_LINKS.map((link) => (
+                    <li key={link.href}>
+                        <Link
+                            href={link.href}
+                            aria-label={link.label}
+                            aria-current={
+                                activePath === link.href ? 'page' : undefined
+                            }
+                            className={itemClass}
+                        >
+                            <link.icon className="h-5 w-5" aria-hidden="true" />
+                            {label(link.label)}
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+
+            <Link
+                href={accountHref}
+                aria-label={accountLabel}
+                aria-current={activePath === '/account' ? 'page' : undefined}
+                className={itemClass}
+            >
+                <UserIcon className="h-5 w-5" aria-hidden="true" />
+                {label(accountLabel)}
+            </Link>
+        </nav>
     );
 }

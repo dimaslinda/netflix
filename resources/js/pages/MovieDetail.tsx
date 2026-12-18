@@ -80,7 +80,11 @@ export default function MovieDetail({ type, id }: MovieDetailProps) {
 
         const focused = document.activeElement;
 
-        if (!focused || focused === document.body || focused.closest('header')) {
+        if (
+            !focused ||
+            focused === document.body ||
+            focused.closest('header, [data-tv-rail]')
+        ) {
             focusInitial();
         }
     }, [isTv, status]);
@@ -155,7 +159,8 @@ export default function MovieDetail({ type, id }: MovieDetailProps) {
         const query = new URLSearchParams();
         if (title) query.set('title', title);
         if (details?.poster_path) query.set('poster', details.poster_path);
-        if (details?.backdrop_path) query.set('backdrop', details.backdrop_path);
+        if (details?.backdrop_path)
+            query.set('backdrop', details.backdrop_path);
 
         if (type === 'tv') {
             query.set('season', String(season));
@@ -237,49 +242,60 @@ export default function MovieDetail({ type, id }: MovieDetailProps) {
                     type="button"
                     onClick={goBack}
                     aria-label="Kembali"
-                    className="cinema-focus absolute top-20 left-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-[var(--cinema-ink)] transition hover:bg-black/80 md:left-12"
+                    className="cinema-focus absolute top-20 left-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-[var(--cinema-ink)] transition hover:bg-black/80 md:left-12 tv:top-6"
                 >
                     <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
 
-                <div className="absolute inset-x-0 bottom-0 px-4 pb-8 md:px-12 md:pb-12 lg:px-16">
-                    <h1 className="max-w-3xl text-3xl font-black tracking-tight md:text-5xl">
-                        {title}
-                    </h1>
-
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--cinema-ink-soft)]">
-                        {rating && (
-                            <span className="flex items-center gap-1.5 text-[var(--cinema-accent)]">
-                                <Star
-                                    className="h-3.5 w-3.5 fill-current"
-                                    aria-hidden="true"
-                                />
-                                {rating}
-                                <span className="text-[var(--cinema-ink-faint)]">
-                                    dari 10 di TMDB
-                                </span>
-                            </span>
-                        )}
-                        {year && <span>{year}</span>}
-                        {details.runtime && (
-                            <span>{details.runtime} menit</span>
-                        )}
-                        <span>{type === 'tv' ? 'Serial' : 'Film'}</span>
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={play}
-                        data-tv-autofocus
-                        className="cinema-focus mt-5 flex min-h-11 items-center gap-2 rounded bg-[var(--cinema-ink)] px-6 text-[15px] font-bold text-[var(--cinema-base)] transition hover:bg-white active:scale-[0.98]"
-                    >
-                        <Play
-                            className="h-5 w-5"
-                            fill="currentColor"
-                            aria-hidden="true"
+                <div className="absolute inset-x-0 bottom-0 flex items-end gap-8 px-4 pb-8 md:px-12 md:pb-12 lg:px-16">
+                    {/* Poster hanya di layar lebar. Di HP ia memakan separuh
+                        panel dan mendorong tombol Putar keluar layar. */}
+                    {details.poster_path && (
+                        <img
+                            src={`https://image.tmdb.org/t/p/w342${details.poster_path}`}
+                            alt=""
+                            className="hidden aspect-2/3 w-44 flex-none rounded-[var(--cinema-radius-panel)] border border-[var(--cinema-line)] object-cover shadow-2xl lg:block tv:block tv:w-36"
                         />
-                        Putar
-                    </button>
+                    )}
+                    <div className="min-w-0 flex-1">
+                        <h1 className="max-w-3xl text-4xl leading-[1.05] font-bold tracking-tight md:text-5xl">
+                            {title}
+                        </h1>
+
+                        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--cinema-ink-soft)]">
+                            {rating && (
+                                <span className="flex items-center gap-1.5 text-[var(--cinema-accent)]">
+                                    <Star
+                                        className="h-3.5 w-3.5 fill-current"
+                                        aria-hidden="true"
+                                    />
+                                    {rating}
+                                    <span className="text-[var(--cinema-ink-faint)]">
+                                        dari 10 di TMDB
+                                    </span>
+                                </span>
+                            )}
+                            {year && <span>{year}</span>}
+                            {details.runtime && (
+                                <span>{details.runtime} menit</span>
+                            )}
+                            <span>{type === 'tv' ? 'Serial' : 'Film'}</span>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={play}
+                            data-tv-autofocus
+                            className="cinema-focus mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--cinema-accent)] px-7 text-[15px] font-bold text-[var(--cinema-accent-ink)] transition hover:brightness-110 active:scale-[0.98] sm:w-auto tv:text-lg"
+                        >
+                            <Play
+                                className="h-5 w-5"
+                                fill="currentColor"
+                                aria-hidden="true"
+                            />
+                            Putar
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -322,16 +338,14 @@ export default function MovieDetail({ type, id }: MovieDetailProps) {
                                         }
                                         className="cinema-focus min-h-11 rounded bg-[var(--cinema-raised)] px-3 text-sm font-semibold text-[var(--cinema-ink)]"
                                     >
-                                        {seasonList.map(
-                                            (entry) => (
-                                                <option
-                                                    key={entry.id}
-                                                    value={entry.season_number}
-                                                >
-                                                    Musim {entry.season_number}
-                                                </option>
-                                            ),
-                                        )}
+                                        {seasonList.map((entry) => (
+                                            <option
+                                                key={entry.id}
+                                                value={entry.season_number}
+                                            >
+                                                Musim {entry.season_number}
+                                            </option>
+                                        ))}
                                     </select>
                                 </label>
                             </div>
@@ -355,13 +369,38 @@ export default function MovieDetail({ type, id }: MovieDetailProps) {
                                             <button
                                                 type="button"
                                                 onClick={() => {
-                                                    const query = new URLSearchParams();
-                                                    if (title) query.set('title', title);
-                                                    if (details?.poster_path) query.set('poster', details.poster_path);
-                                                    if (details?.backdrop_path) query.set('backdrop', details.backdrop_path);
-                                                    query.set('season', String(episode.season_number));
-                                                    query.set('episode', String(episode.episode_number));
-                                                    router.visit(`/watch/tv/${id}?${query.toString()}`);
+                                                    const query =
+                                                        new URLSearchParams();
+                                                    if (title)
+                                                        query.set(
+                                                            'title',
+                                                            title,
+                                                        );
+                                                    if (details?.poster_path)
+                                                        query.set(
+                                                            'poster',
+                                                            details.poster_path,
+                                                        );
+                                                    if (details?.backdrop_path)
+                                                        query.set(
+                                                            'backdrop',
+                                                            details.backdrop_path,
+                                                        );
+                                                    query.set(
+                                                        'season',
+                                                        String(
+                                                            episode.season_number,
+                                                        ),
+                                                    );
+                                                    query.set(
+                                                        'episode',
+                                                        String(
+                                                            episode.episode_number,
+                                                        ),
+                                                    );
+                                                    router.visit(
+                                                        `/watch/tv/${id}?${query.toString()}`,
+                                                    );
                                                 }}
                                                 className="cinema-focus flex w-full gap-4 rounded-[var(--cinema-radius-panel)] bg-[var(--cinema-raised)] p-3 text-left transition hover:bg-[var(--cinema-overlay)]"
                                             >
@@ -402,7 +441,7 @@ export default function MovieDetail({ type, id }: MovieDetailProps) {
                     Daftar yang lebih tinggi dari layar menggulir sendiri, dan
                     padding menjaga cincin fokus tidak terpotong tepi gulirnya.
                 */}
-                <aside className="space-y-8 tv:sticky tv:top-20 tv:-m-4 tv:max-h-[calc(100vh-6rem)] tv:self-start tv:overflow-y-auto tv:p-4">
+                <aside className="space-y-8 tv:sticky tv:top-6 tv:-m-4 tv:max-h-[calc(100vh-3rem)] tv:self-start tv:overflow-y-auto tv:p-4">
                     {genres.length > 0 && (
                         <section>
                             <h2 className="text-xs font-bold tracking-widest text-[var(--cinema-ink-faint)] uppercase">
@@ -412,7 +451,7 @@ export default function MovieDetail({ type, id }: MovieDetailProps) {
                                 {genres.map((genre) => (
                                     <li
                                         key={genre.id}
-                                        className="rounded-full bg-[var(--cinema-raised)] px-3 py-1 text-xs text-[var(--cinema-ink-soft)]"
+                                        className="rounded-full border border-[var(--cinema-line)] bg-[var(--cinema-raised)] px-3.5 py-1.5 text-xs font-medium text-[var(--cinema-ink-soft)] tv:text-sm"
                                     >
                                         {genre.name}
                                     </li>
@@ -450,7 +489,8 @@ export default function MovieDetail({ type, id }: MovieDetailProps) {
                                             }
                                             className={cn(
                                                 'cinema-focus flex min-h-11 w-full items-center justify-between rounded bg-[var(--cinema-raised)] px-3 py-2 text-left text-xs transition hover:bg-[var(--cinema-overlay)]',
-                                                entry.season_number === season &&
+                                                entry.season_number ===
+                                                    season &&
                                                     'font-semibold ring-1 ring-[var(--cinema-accent)]/50',
                                             )}
                                         >

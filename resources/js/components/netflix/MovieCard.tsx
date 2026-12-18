@@ -9,6 +9,7 @@ interface MovieCardProps {
     onSelect?: (movie: Movie) => void;
     size?: 'default' | 'large' | 'poster';
     isSearchCard?: boolean;
+    /** Tidak dipakai lagi: judul kini selalu tampil di bawah seni. */
     showTitleBelow?: boolean;
     onHover?: (movie: Movie, rect: DOMRect) => void;
 }
@@ -21,7 +22,6 @@ export default function MovieCard({
     movie,
     onSelect,
     size = 'default',
-    showTitleBelow = false,
     isSearchCard = false,
     onHover,
 }: MovieCardProps) {
@@ -59,6 +59,9 @@ export default function MovieCard({
             ? movie.vote_average.toFixed(1)
             : null;
 
+    const year =
+        movie.release_date?.slice(0, 4) || movie.first_air_date?.slice(0, 4);
+
     const handleMouseEnter = () => {
         if (hoverTimerRef.current) {
             clearTimeout(hoverTimerRef.current);
@@ -89,6 +92,7 @@ export default function MovieCard({
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
             aria-label={`Buka ${title}`}
+            title={title}
             // Penanda kartu untuk memulihkan fokus remote sesudah kembali dari
             // pemutar atau halaman rincian. Lihat lib/tv/return-focus.ts.
             data-tv-id={`${movie.media_type ?? 'movie'}-${movie.id}`}
@@ -97,11 +101,10 @@ export default function MovieCard({
             <div
                 className={cn(
                     'relative overflow-hidden bg-[var(--cinema-raised)] transition-[transform,box-shadow] duration-300 ease-out',
-                    'group-hover/card:scale-[1.04] group-hover/card:shadow-[0_12px_32px_rgba(0,0,0,0.6)]',
-                    'group-focus-visible/card:shadow-[0_12px_32px_rgba(0,0,0,0.6)]',
+                    'group-hover/card:shadow-[0_12px_32px_rgba(0,0,0,0.6)] group-hover/card:brightness-110',
                     size === 'poster' ? 'aspect-2/3' : 'aspect-video',
                 )}
-                style={{ borderRadius: 'var(--cinema-radius-card)' }}
+                style={{ borderRadius: 'var(--cinema-radius-panel)' }}
             >
                 {imageUrl && !hasImageFailed ? (
                     <>
@@ -129,33 +132,29 @@ export default function MovieCard({
                         {title}
                     </div>
                 )}
-
-                {/* Di TV angka dibaca dari jarak tiga meter, jadi diperbesar.
-                    Blur latar per kartu dilepas karena tiap lencana menjadi
-                    lapisan komposit sendiri; latar hitam 75% sudah cukup
-                    menjaga kontras. */}
-                {rating && (
-                    <span className="absolute top-2 left-2 flex items-center gap-1 rounded bg-black/75 px-1.5 py-0.5 text-[11px] font-bold text-[var(--cinema-ink)] backdrop-blur-sm tv:text-sm tv:backdrop-blur-none">
-                        <Star
-                            className="h-2.5 w-2.5 fill-[var(--cinema-accent)] text-[var(--cinema-accent)] tv:h-3.5 tv:w-3.5"
-                            aria-hidden="true"
-                        />
-                        {rating}
-                        <span className="sr-only">dari 10 di TMDB</span>
-                    </span>
-                )}
-
-                {/* Judul muncul di atas seni kunci saat disentuh tetikus atau
-                    difokus remote, jadi baris tetap rapat tanpa mengorbankan
-                    keterbacaan. */}
-                <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 to-transparent p-2.5 pt-8 text-[12px] leading-tight font-semibold text-[var(--cinema-ink)] opacity-0 transition-opacity duration-200 group-hover/card:opacity-100 group-focus-visible/card:opacity-100 tv:text-base">
-                    {title}
-                </span>
             </div>
 
-            {showTitleBelow && (
-                <span className="mt-2 line-clamp-2 block text-[12px] leading-snug font-medium text-[var(--cinema-ink-soft)]">
-                    {title}
+            {/* Judul dan keterangan selalu tampil di bawah seni, bukan hanya
+                saat disentuh tetikus: di HP dan TV tidak ada tetikus, dan
+                poster tanpa nama memaksa pemirsa menebak. Semua angka datang
+                dari TMDB apa adanya. */}
+            <span className="mt-2.5 block truncate text-[13px] leading-snug font-semibold text-[var(--cinema-ink)] md:text-sm tv:text-base">
+                {title}
+            </span>
+            {(year || rating) && (
+                <span className="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--cinema-ink-faint)] tv:text-sm">
+                    {year && <span>{year}</span>}
+                    {year && rating && <span aria-hidden="true">·</span>}
+                    {rating && (
+                        <span className="flex items-center gap-1">
+                            <Star
+                                className="h-3 w-3 fill-[var(--cinema-accent)] text-[var(--cinema-accent)]"
+                                aria-hidden="true"
+                            />
+                            {rating}
+                            <span className="sr-only">dari 10 di TMDB</span>
+                        </span>
+                    )}
                 </span>
             )}
         </button>

@@ -175,7 +175,7 @@ export default function Hero({ movie, onPlay, onMoreInfo }: HeroProps) {
                         : 'translate-y-6 opacity-0',
                 )}
             >
-                <h1 className="text-3xl font-black tracking-tight text-[var(--cinema-ink)] md:text-5xl lg:text-6xl tv:line-clamp-2 tv:text-4xl">
+                <h1 className="text-4xl leading-[1.05] font-bold tracking-tight text-[var(--cinema-ink)] md:text-5xl lg:text-6xl tv:line-clamp-2 tv:text-5xl">
                     {title}
                 </h1>
 
@@ -210,7 +210,7 @@ export default function Hero({ movie, onPlay, onMoreInfo }: HeroProps) {
                         type="button"
                         onClick={() => onPlay?.(movie)}
                         data-tv-autofocus
-                        className="cinema-focus flex min-h-11 items-center gap-2 rounded bg-[var(--cinema-ink)] px-6 text-[15px] font-bold text-[var(--cinema-base)] transition hover:bg-white active:scale-[0.98]"
+                        className="cinema-focus flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-[var(--cinema-accent)] px-7 text-[15px] font-bold text-[var(--cinema-accent-ink)] transition hover:brightness-110 active:scale-[0.98] sm:flex-none tv:text-lg"
                     >
                         <Play
                             className="h-5 w-5"
@@ -223,7 +223,7 @@ export default function Hero({ movie, onPlay, onMoreInfo }: HeroProps) {
                     <button
                         type="button"
                         onClick={() => onMoreInfo?.(movie)}
-                        className="cinema-focus flex min-h-11 items-center gap-2 rounded bg-white/15 px-6 text-[15px] font-bold text-[var(--cinema-ink)] backdrop-blur-sm transition hover:bg-white/25 active:scale-[0.98]"
+                        className="cinema-focus flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg border border-[var(--cinema-line)] bg-[var(--cinema-overlay)]/80 px-7 text-[15px] font-semibold text-[var(--cinema-ink)] transition hover:bg-[var(--cinema-overlay)] active:scale-[0.98] sm:flex-none tv:text-lg"
                     >
                         <Info className="h-5 w-5" aria-hidden="true" />
                         Rincian

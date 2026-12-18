@@ -1,14 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import {
-    type FocusEvent,
-    useCallback,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { useTvMode } from '@/hooks/use-tv-mode';
 import { cn } from '@/lib/utils';
 import { Movie } from '@/types/tmdb';
 
@@ -37,13 +29,9 @@ export default function MovieRow({
     note,
     onHover,
 }: MovieRowProps) {
-    const isTv = useTvMode();
     const railRef = useRef<HTMLDivElement>(null);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
-    // Kunci data-tv-id kartu yang sedang difokus remote di baris ini, atau
-    // null bila fokus berada di luar baris.
-    const [focusedKey, setFocusedKey] = useState<string | null>(null);
 
     const measure = useCallback(() => {
         const rail = railRef.current;
@@ -93,32 +81,6 @@ export default function MovieRow({
         });
     }, []);
 
-    // Di TV kartu hanya menampilkan seni kunci, jadi judul, tahun, dan nilai
-    // kartu terfokus dituliskan di bawah judul baris. Datanya sudah ada di
-    // objek TMDB kartu, tidak ada gambar atau permintaan tambahan.
-    const handleRailFocus = useCallback(
-        (event: FocusEvent<HTMLDivElement>) => {
-            if (!isTv) {
-                return;
-            }
-
-            const card = event.target.closest<HTMLElement>('[data-tv-id]');
-            setFocusedKey(card?.dataset.tvId ?? null);
-        },
-        [isTv],
-    );
-
-    const handleRailBlur = useCallback(
-        (event: FocusEvent<HTMLDivElement>) => {
-            // Pindah antarkartu di baris yang sama juga memicu blur; baris
-            // baru dikosongkan bila fokus benar-benar keluar dari rel.
-            if (!event.currentTarget.contains(event.relatedTarget)) {
-                setFocusedKey(null);
-            }
-        },
-        [],
-    );
-
     const cardWidth =
         variant === 'poster'
             ? 'w-[132px] sm:w-[150px] lg:w-[168px]'
@@ -150,21 +112,12 @@ export default function MovieRow({
         return null;
     }
 
-    const focusedMovie =
-        isTv && focusedKey
-            ? movies.find(
-                  (movie) =>
-                      `${movie.media_type ?? 'movie'}-${movie.id}` ===
-                      focusedKey,
-              )
-            : undefined;
-
     return (
         <section className="group/row relative" aria-labelledby={rowId(title)}>
             <header className="px-4 md:px-12 lg:px-16">
                 <h2
                     id={rowId(title)}
-                    className="text-[15px] font-bold tracking-tight text-[var(--cinema-ink)] md:text-lg"
+                    className="text-lg font-semibold tracking-tight text-[var(--cinema-ink)] md:text-xl tv:text-2xl"
                 >
                     {title}
                 </h2>
@@ -173,16 +126,9 @@ export default function MovieRow({
                         {note}
                     </p>
                 )}
-                {/* Tingginya tetap walau kosong, supaya baris di bawahnya
-                    tidak bergeser setiap kali fokus masuk atau keluar. */}
-                {isTv && (
-                    <p className="mt-1 h-6 truncate text-base leading-6 text-[var(--cinema-ink-soft)]">
-                        {focusedMovie ? focusedInfoLine(focusedMovie) : null}
-                    </p>
-                )}
             </header>
 
-            <div className="relative mt-2.5">
+            <div className="relative mt-1.5">
                 <RailButton
                     direction="left"
                     isVisible={canScrollLeft}
@@ -202,13 +148,11 @@ export default function MovieRow({
                 <div
                     ref={railRef}
                     onScroll={measure}
-                    onFocus={handleRailFocus}
-                    onBlur={handleRailBlur}
                     tabIndex={0}
                     role="group"
                     aria-label={`Geser baris ${title}`}
                     data-tv-row
-                    className="cinema-focus scrollbar-hide flex gap-2 overflow-x-auto scroll-smooth px-4 py-3 md:gap-2.5 md:px-12 lg:px-16"
+                    className="cinema-focus scrollbar-hide flex gap-3 overflow-x-auto scroll-smooth px-4 py-3 md:gap-4 md:px-12 lg:px-16"
                 >
                     {cards}
                 </div>
@@ -241,7 +185,7 @@ function RailButton({
             // tombol geser hanya akan menjadi persinggahan kosong.
             data-tv-skip
             className={cn(
-                'cinema-focus absolute top-0 bottom-0 z-30 hidden w-12 items-center justify-center bg-gradient-to-r from-black/85 to-transparent transition-opacity duration-200 md:flex',
+                'cinema-focus absolute top-3 bottom-16 z-30 hidden w-12 items-center justify-center rounded-md bg-gradient-to-r from-black/85 to-transparent transition-opacity duration-200 md:flex',
                 direction === 'left'
                     ? 'left-0 bg-gradient-to-r'
                     : 'right-0 bg-gradient-to-l',
@@ -256,20 +200,6 @@ function RailButton({
             />
         </button>
     );
-}
-
-/** "Judul · Tahun · ★ 7.5", hanya bagian yang benar-benar ada di data TMDB. */
-function focusedInfoLine(movie: Movie): string {
-    const title =
-        movie.title ?? movie.name ?? movie.original_name ?? 'Tanpa judul';
-    const year =
-        movie.release_date?.slice(0, 4) || movie.first_air_date?.slice(0, 4);
-    const rating =
-        typeof movie.vote_average === 'number' && movie.vote_average > 0
-            ? `★ ${movie.vote_average.toFixed(1)}`
-            : null;
-
-    return [title, year, rating].filter(Boolean).join(' · ');
 }
 
 /** Judul baris dipakai sebagai label aksesibilitas, jadi perlu id yang stabil. */
